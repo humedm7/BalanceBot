@@ -399,6 +399,13 @@ class Monitor:
             link, kind, transport = self.link, self.status["kind"], self.transport
         if not link or kind != "live":
             raise ValueError("Connect the BalanceBot first")
+        if action == "stop-run":
+            if transport == "bluetooth":
+                if link.command("stop", "OK stop") != "OK stop":
+                    raise ValueError("Robot rejected the stop request")
+            else:
+                link.send("stop")
+            return {"ok": True}
         if action == "drive":
             forward, turn = data["forward"], data["turn"]
             if not all(type(value) in (int, float) and -1 <= value <= 1 for value in (forward, turn)):
@@ -648,7 +655,7 @@ def handler(monitor, root, address):
                 action = data["action"]
                 if action in ("start-preview", "stop-preview", "preview-sample"):
                     monitor.preview(action, data.get("sample"))
-                elif action in ("drive", "ble-pin", "reset"):
+                elif action in ("drive", "stop-run", "ble-pin", "reset"):
                     return self.send_json(monitor.board_action(action, data))
                 else:
                     monitor.command(action, port)

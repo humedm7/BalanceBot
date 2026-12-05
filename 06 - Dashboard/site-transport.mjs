@@ -5,6 +5,7 @@ const robot = new RobotBluetooth();
 const cloudPath = "/api/cloud/runs";
 const dirty = new Map();
 let cloudRuns = [], cloudStatus = "Checking shared library…", syncInFlight, backfilled = false;
+let pendingStop;
 let storage, library, loop = false, transfer, pendingDrive, stream = 0, seq = 0, savedCount = 0;
 let status = "offline", queue = "offline", detail = "Connect over Bluetooth", error = "", nextQueue = 0;
 let samples = [], liveId, live = [], lastSample, nextFlush = 0, config = "";
@@ -210,7 +211,15 @@ async function pump() {
         await record(await robot.sampleLine());
         nextSample=Date.now()+100;
       }
-      if (pendingDrive) {
+      if (pendingStop) {
+        const stop = pendingStop;
+        try {
+          const response = await robot.request("stop");
+          if (response !== "OK stop") throw new Error("The Nano rejected the stop request");
+          stop.resolve({ok:true});
+        } catch (error) { stop.reject(error); }
+        finally { pendingStop = null; pendingDrive = null; }
+      } else if (pendingDrive) {
         const {forward,turn,at}=pendingDrive;
         pendingDrive=null;
         if (Date.now()-at <= 200 && samples.at(-1)?.mode==="armed") {
@@ -223,6 +232,8 @@ async function pump() {
     }
   } catch (e) { status="error"; detail=e.message; robot.device?.gatt?.disconnect(); }
   finally {
+    pendingStop?.reject(new Error("Bluetooth disconnected before the stop request"));
+    pendingStop=null;
     loop=false; pendingDrive=null; transfer=null; lastSample=null;
     try { await flush(); } catch (e) { detail=e.message; }
     liveId=null; live=[];
@@ -254,7 +265,12 @@ export async function siteApi(path, options) {
       } catch(e) { status="error";detail=e.message;robot.device?.gatt?.disconnect();throw e; }
     } else if (action==="disconnect") robot.device?.gatt?.disconnect();
     else if (action==="sync") { nextQueue=0; void syncCloud(); }
-    else if (action==="drive") {
+    else if (action==="stop-run") {
+      if (!robot.connected) throw new Error("Connect the BalanceBot first");
+      pendingDrive=null;
+      if (pendingStop) throw new Error("A stop request is already pending");
+      return new Promise((resolve, reject) => { pendingStop = {resolve, reject}; });
+    } else if (action==="drive") {
       if (!robot.connected || samples.at(-1)?.mode!=="armed") throw new Error("Lift the robot into balance first");
       if (![forward,turn].every((x)=>Number.isFinite(x)&&Math.abs(x)<=1)) throw new Error("Invalid drive request");
       pendingDrive={forward,turn,at:Date.now()};

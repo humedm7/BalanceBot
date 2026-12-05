@@ -143,6 +143,8 @@ function updateStatus() {
   $("bundle-import").hidden = hosted || !history;
   $("bundle-export").hidden = !hosted || !history;
   const queueText = { offline: "Run sync starts when the Nano is idle.", empty: "Nano queue is empty.", waiting: "Saving the live stream. Full-rate sync starts after the run.", saved: "Latest run verified and saved.", transferring: "Downloading a verified run from the Nano.", "awaiting-cloud": "The Nano keeps its copy until the shared Site confirms the full run.", error: board.queueError };
+  $("stop-run").hidden = Boolean(view) || history || board.kind !== "live";
+  $("stop-run").disabled = live.at(-1)?.mode !== "armed";
   $("queue-label").textContent = queueText[board.queue] || queueText.offline;
   $("cloud-label").hidden = !board.cloudStatus;
   if (board.cloudStatus) $("cloud-label").textContent = board.cloudStatus;
@@ -810,6 +812,10 @@ $("ble-pin").addEventListener("click", async () => {
     $("pairing-pin").textContent = `Bluetooth pairing PIN ${pin}`;
     $("pairing-pin").hidden = false;
   } catch (error) { notify(error.message); }
+});
+$("stop-run").addEventListener("click", async () => {
+  try { await send("stop-run"); notify("Stop requested. Keep supporting the robot."); }
+  catch (error) { notify(error.message); }
 });
 $("save-reset").addEventListener("click", async () => {
   try { await send("reset"); $("connection").close(); notify("Saving the run and restarting…"); }

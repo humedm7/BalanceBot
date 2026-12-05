@@ -699,10 +699,10 @@ void loop() {
             const char *line = separator + 1;
             BluetoothLink::Response out;
             out.printf("%s ", remote.message);
-            if (!strncmp(line, "drive ", 6)) {
+            if (!strcmp(line, "stop") || !strncmp(line, "drive ", 6)) {
                 Command driveCommand{};
                 snprintf(driveCommand.line, sizeof(driveCommand.line), "%s", line);
-                if (xQueueSend(commands, &driveCommand, 0) == pdTRUE) out.println("E OK drive");
+                if (xQueueSend(commands, &driveCommand, 0) == pdTRUE) out.printf("E OK %s\n", !strcmp(line, "stop") ? "stop" : "drive");
                 else out.println("E REJECT queue full");
             } else if (!strcmp(line, "config")) {
                 out.printf("E %s\n", configStatus);

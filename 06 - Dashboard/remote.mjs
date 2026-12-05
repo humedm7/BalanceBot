@@ -67,6 +67,15 @@ async function api(path, payload) {
   return data;
 }
 
+$("stop-run").addEventListener("click", async () => {
+  release();
+  lastSent = zero;
+  try {
+    await api("/api/control", {action:"stop-run"});
+    message("Stop requested. Keep supporting the robot.");
+  } catch (error) { message(error.message); }
+});
+
 function display(state) {
   const wasArmed = sample?.mode === "armed";
   connected = state.kind === "live";
@@ -76,6 +85,7 @@ function display(state) {
     sample = state.samples.at(-1);
     lastSeq = sample.seq;
   }
+  $("stop-run").disabled = !connected || sample?.mode !== "armed";
   if (wasArmed && sample?.mode !== "armed") release();
   $("connection").textContent = connected ? (state.transport === "bluetooth" ? "Bluetooth connected" : "USB connected") : "Disconnected";
   $("mode").textContent = sample?.mode === "armed" ? "Balancing" : sample ? "Idle" : "—";
