@@ -1,6 +1,6 @@
 # HW-123 GY-521 MPU-6050 IMU
 
-The Hongwei HW-123 is a six-axis accelerometer and gyroscope breakout marked **GY-521** and **ITG/MPU**. BalanceBot supplies the breakout's `VCC` from Nano `3V3` and uses the four-wire I²C connection. The MPU-6050 also exposes an internal die-temperature reading. [HW-123 product information](https://www.szhwmake.com/prod_view.aspx?FId=t3%3A95%3A3&Id=322&TypeId=95) · [TDK MPU-6050](https://product.tdk.com/en/search/sensor/mortion-inertial/imu/info?part_no=MPU-6050) · [Full wiring diagram](../../../02%20-%20Circuit/README.md)
+The Hongwei HW-123 is a six-axis accelerometer and gyroscope breakout marked **GY-521** and **ITG/MPU**. BalanceBot supplies the breakout's `VCC` from Nano `3V3` and uses the four-wire I²C connection. The MPU-6050 also exposes an internal die-temperature reading. [TDK MPU-6050](https://product.tdk.com/en/search/sensor/mortion-inertial/imu/info?part_no=MPU-6050) · [Full wiring diagram](../../../02%20-%20Circuit/README.md)
 
 | Item | Installed model |
 |---|---|

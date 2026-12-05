@@ -1,5 +1,7 @@
 # Two-wheel powered bench test
 
+**File availability.** The files named below are retained in the original project archive.
+
 Both 17HS19-2004S1 motors ran together with their wheels attached and the chassis unassembled. The two purple PSC carriers used Rev C wiring with the Nano's shared D6 disable signal. The test used 1/8 microstepping and the nominal 1.5 A per-phase setting. One recording shows both wheels.
 
 | Check | Command | Video observation |
@@ -21,7 +23,7 @@ Compare frames where each wheel's tape mark returns to the same position during 
 
 The Nano finished with DIS high and both STEP outputs low. The top checked speed was 120 rpm with the wheels unloaded. Loaded torque, pullout speed, actual coil-current waveforms and assembled forward direction remain open. [How the simulator uses this run](../../../04%20-%20Simulation/MODEL.md#motor-drive-and-torque)
 
-[Two-wheel bench video](two-wheel-bench.mp4) · [Nano command and timing record](board-result.json)
+Two-wheel bench video (`two-wheel-bench.mp4`) · [Nano command and timing record](board-result.json)
 
 ## Multimeter and startup checks
 

@@ -1,5 +1,7 @@
 # Nano STEP scheduling and DIS response
 
+**File availability.** The files named below are retained in the original project archive.
+
 The Nano ESP32 ran over USB with the IMU and Rev C loopback jumpers still connected. The battery and motor drivers were disconnected. The capture runner verified an empty MicroPython filesystem before running the script from RAM.
 
 ## 5 ms command frames
@@ -28,4 +30,4 @@ The script started a 1,600-pulse train on one channel at a time and injected a f
 
 The measurements cover the Nano's software and GPIO loopback. Fault detection time, the powered driver's response to DIS, and full sensor-to-STEP controller timing still need their own tests.
 
-[Frame timing](frame-timing.csv) · [Pulse counts and fault trials](summary.json) · [Test script](../check_nano_step_scheduling.py)
+Frame timing (`frame-timing.csv`) · [Pulse counts and fault trials](summary.json) · [Test script](../check_nano_step_scheduling.py)

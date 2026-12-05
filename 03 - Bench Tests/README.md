@@ -9,8 +9,8 @@ Run the bench scripts from the BalanceBot folder with the Mac’s `py313` enviro
 | Mounted MPU-6050 | Address and identity `0x68`, 200 Hz, ±2 g and ±250 °/s. The mounted axes, gyro bias, flat pose and filter replay passed commissioning. The operator measured a +2.0° balance point. | [Accepted calibration](Commissioning/2026-12-04T231241492850Z/measurements.json) |
 | Shared driver disable | A 4.7 kΩ pull-up holds D6 high under USB bench conditions. The battery-only rail ramp and reset waveform still need verification. | [Reset check](../02%20-%20Circuit/README.md#verify-driver-disable-at-reset) |
 | Assembled wheel motion | The failed right MP6500 was replaced. Both wheels reversed in upright stand jogs, with left DIR 0 and right DIR 1 moving forward. The unloaded sweep reached 3,200 commanded STEP/s in both directions. | [Commissioning record](Commissioning/README.md) · [Earlier assembled sweep](Stepper%20Signals/2026-12-04-assembled-wheel-bench/README.md) |
-| C++ USB verification | The MPU-6050 and both STEP channels passed the disarmed USB tests. The stale-IMU test stopped STEP with DIS high. The onboard log partition still needs initialization. | [Current firmware](../05%20-%20Firmware/README.md#2-verify-the-c-build-over-usb) |
-| Powered balance | Floor trials armed and fell. Sustained balance still needs a recorded hardware test. | [USB trials](Balance%20Tuning/USB%20Trials/README.md) |
+| C++ USB verification | The MPU-6050 and both STEP channels passed the disarmed USB tests. The stale-IMU test stopped STEP with DIS high. The installed build subsequently verified a 6,000-frame recorder. | [Current firmware](../05%20-%20Firmware/README.md#2-verify-the-c-build-over-usb) |
+| Powered balance | After correcting both motor directions, the robot stayed armed for 118.6 seconds. The operator confirmed hands-free balance and reported that a wheel caught the USB cord at the end. | [USB trials](Balance%20Tuning/USB%20Trials/README.md) |
 
 ## Commission the assembled robot
 

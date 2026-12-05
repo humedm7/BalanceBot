@@ -1,5 +1,7 @@
 # USB cold-start IMU warm-up
 
+**File availability.** The files named below are retained in the original project archive.
+
 The host detected USB at 23:07:44 MST and started the capture after verifying an empty Nano filesystem. The IMU lay flat with motor power disconnected and the five loopback jumpers in place. The script read a fresh temperature on startup and then recorded one-second summaries for 10 minutes. It restored the IMU registers and left the board filesystem empty.
 
 | Reading | Startup | First 30 s mean | Final 60 s mean | End |
@@ -19,4 +21,4 @@ Early windows showed brief increases in accelerometer and gyro variance. The ful
 
 The capture returned 600 windows with zero I²C errors and 203–207 fresh readings per sensor per window. Sample gaps between summaries reached 26.7 ms while streaming over USB. See the separate [IMU timing capture](../../Controller%20Timing/2026-11-28-imu-step-timing/README.md) for sample cadence during STEP activity.
 
-[One-second capture](raw.csv) · [Summary and verification hashes](summary.json) · [Warm-up script](../capture_warmup.py)
+One-second capture (`raw.csv`) · [Summary and verification hashes](summary.json) · [Warm-up script](../capture_warmup.py)

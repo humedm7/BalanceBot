@@ -8,7 +8,7 @@ Double-click the Mac launcher, or run this from the BalanceBot folder. Leave the
 
 The dashboard opens at [localhost](http://127.0.0.1:8765). It uses the same Python environment as the bench tools and binds to the Mac’s loopback interface. With no Nano detected, **Live monitor** shows demo data. The library remains available offline.
 
-## First use after this update
+## Connect and operate the robot
 
 1. Switch the motor battery off and reconnect USB. Run [Install BalanceBot Update.command](Install%20BalanceBot%20Update.command). It installs only the app image and verifies the existing log partition.
 2. In the Mac dashboard, open **Connection → Show pairing PIN** while USB is connected. For wireless use on the Mac, choose **Connect Bluetooth** and enter the PIN if macOS prompts. Leave the dashboard on USB if you want to drive while tethered.
@@ -21,6 +21,16 @@ Both dashboards have **Live monitor**, **Simulator**, **Remote control**, and **
 The private Site is the shared run library. Sign into it on any device to replay runs and download CSVs. The Mac uploads its existing Nano recordings and older USB trials automatically. The Site uploads recordings already saved in the current browser the next time you open it. If a different browser contains older runs, open the Site in that browser once to sync them. Local recordings and `.bbruns` import and export remain available as backups.
 
 For a new Mac, configure the Site's owner service credential once with `python "06 - Dashboard/cloud_archive.py" --configure`. The prompt hides the value and stores it in a user-only file under `~/Library/Application Support/BalanceBot`. The dashboard connects to that Site in a background thread. `--no-cloud` enables local-only operation.
+
+## Download recordings without opening the dashboard
+
+On the configured Mac, the `com.balancebot.run-sync` login agent downloads missing recordings from the private Site into `03 - Bench Tests/Balance Tuning` in the dedicated checkout. It runs once at login. To refresh during an existing session, run this from the checkout:
+
+```sh
+~/miniconda3/envs/py313/bin/python -B "06 - Dashboard/cloud_archive.py" --pull "03 - Bench Tests/Balance Tuning"
+```
+
+The Mac needs internet and the configured Site credential for this download. The robot can be unplugged. Git pulls project code. Run files are excluded from Git.
 
 ## Build and deploy the Site
 

@@ -1,6 +1,6 @@
 # Balance run records
 
-After commissioning and disarmed verification, start each run with the [flat-to-upright sequence](../../05%20-%20Firmware/README.md#3-start-standalone-balancing). The board saves a run after the motors disengage if its log partition is initialized. See [USB trials](USB%20Trials/README.md) for the earlier Mac captures. The Mac dashboard automatically downloads completed runs over USB or Bluetooth into this directory. The board retains the most recent 30 seconds of each run. Each run gets its own folder. [BalanceBot Dashboard](../../06%20-%20Dashboard/README.md) · [Command-line collector](../../05%20-%20Firmware/README.md#collect-runs-over-usb)
+After commissioning and disarmed verification, start each run with the [flat-to-upright sequence](../../05%20-%20Firmware/README.md#3-start-standalone-balancing). The board saves a run after the motors disengage if its log partition is initialized. See [USB trials](USB%20Trials/README.md) for the earlier Mac captures. The Mac dashboard automatically downloads completed runs over USB or Bluetooth into this directory. The board retains the most recent 30 seconds of each run. Each run gets its own folder. [BalanceBot Dashboard](../../06%20-%20Dashboard/README.md) · [Command-line collector](../../05%20-%20Firmware/README.md#record-and-collect-runs)
 
 ## Record video and notes
 
@@ -12,4 +12,4 @@ Capture the wheel marks and a fixed distance reference in the video. Use the ini
 
 1. Start with a gentle hand release near upright. Compare pitch recovery, rate, estimated travel and actual travel before changing gains.
 2. If the wheels drive away from the lean, check mounted pitch sign and the two physical forward DIR levels before retuning. Compare the wheel marks with STEP counts to distinguish missed motion or slip from a position-estimate error.
-3. Once small releases are repeatable, test small pushes and position hold on the same surface. Track return to the target, peak pitch and any control or sensor faults. Treat [floor self-righting](../../04%20-%20Simulation/results/README.md#startup) as a separate future experiment.
+3. Once small releases are repeatable, test small pushes and position hold on the same surface. Track return to the target, peak pitch and any control or sensor faults. Treat [floor self-righting](../../04%20-%20Simulation/results/README.md#experimental-floor-self-right) as a separate future experiment.

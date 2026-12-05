@@ -1,5 +1,7 @@
 # Stationary IMU capture 02
 
+**File availability.** The files named below are retained in the original project archive.
+
 This 30-second USB run provides the stationary timing and quiet-noise baseline.
 
 | Check | Result |
@@ -15,6 +17,6 @@ The ESP32 timestamps its observation of ready status. Both streams can share a t
 
 Stationary gyro means were +0.046, −0.903, and −0.124 °/s on X, Y, and Z. Gyro residual RMS after subtracting those means was 0.034, 0.027, and 0.034 °/s. Mean acceleration magnitude was 1.0112 g. These are values for this bench pose and run. Repeat across warm-up and after mounting before setting the final orientation and upright zero.
 
-- [Raw data](raw.csv) contains interleaved sensor rows and raw signed counts.
+- Raw data (`raw.csv`) contains interleaved sensor rows and raw signed counts.
 - [Register readbacks and statistics](summary.json) includes the capture timing, scales, and data checksum.
 - [Capture script](../capture_stationary.py) runs temporarily on the board with mpremote resume run.
