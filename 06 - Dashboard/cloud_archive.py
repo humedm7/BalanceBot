@@ -87,6 +87,7 @@ class CloudArchive:
         self.opener = build_opener(NoRedirect())
         self.status = ""
         self.cache = {}
+        self.superseded = {}
         self.worker = threading.Thread(target=self.run, daemon=True)
 
     def send(self, route="", data=None, date=None):
@@ -125,7 +126,7 @@ class CloudArchive:
                 digest, _, _ = self.candidate(path, "trial")
                 yield (digest[:16], "trial", path)
 
-    def sync(self):
+    def sync(self, *, upload=True):
         catalog = {(row["id"], row["variant"]):row for row in json.loads(self.send())}
         local = set()
         failed = False
@@ -133,6 +134,8 @@ class CloudArchive:
             if self.stop.is_set():
                 return
             local.add((identifier, variant))
+            if not upload:
+                continue
             try:
                 digest, data, date = self.candidate(path, variant)
                 prior = catalog.get((identifier, variant), {})
@@ -176,7 +179,6 @@ class CloudArchive:
         self.status = "Some runs could not sync · local copies kept" if failed else "Shared library up to date"
 
     def run(self):
-        self.superseded = {}
         while not self.stop.is_set():
             try:
                 self.token = TOKEN.read_text().strip()
@@ -193,6 +195,19 @@ class CloudArchive:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--configure", action="store_true", required=True)
-    parser.parse_args()
-    configure()
+    actions = parser.add_mutually_exclusive_group(required=True)
+    actions.add_argument("--configure", action="store_true")
+    actions.add_argument("--pull", type=Path, metavar="RUN_DIRECTORY", help="Download shared recordings once")
+    args = parser.parse_args()
+    if args.configure:
+        configure()
+    else:
+        args.pull.mkdir(parents=True, exist_ok=True)
+        archive = CloudArchive(args.pull, threading.Event())
+        archive.token = TOKEN.read_text().strip()
+        if not archive.token:
+            parser.error("Configure the private Site credential first")
+        archive.sync(upload=False)
+        print(archive.status)
+        if archive.status != "Shared library up to date":
+            raise SystemExit(1)
