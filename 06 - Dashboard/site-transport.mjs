@@ -36,6 +36,11 @@ async function fetchCloud(path, options) {
   if (!response.ok) throw new Error(`Shared library request failed (${response.status})`);
   return response;
 }
+async function sha256(body) {
+  const bytes = typeof body === "string" ? new TextEncoder().encode(body) : body;
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,"0")).join("");
+}
 async function syncCloud() {
   if (syncInFlight) return syncInFlight;
   syncInFlight = (async () => {
@@ -49,12 +54,14 @@ async function syncCloud() {
         const date = {"X-BalanceBot-Captured-Ms":String(row.savedAt)};
         for (const [variant, body] of [["raw",row.bytes],["live",row.live]]) {
           if (!body) continue;
-          const localDigest = await crypto.subtle.digest("SHA-256", typeof body === "string" ? new TextEncoder().encode(body) : body);
-          const hex = new Uint8Array(localDigest).reduce((s,b)=>s+b.toString(16).padStart(2,"0"),"");
+          const digest = await sha256(body);
           const prior = cloudRuns.find((run)=>run.id===id && run.variant===variant);
-          if (prior?.digest === hex) continue;
+          if (prior?.digest === digest) continue;
           const response = await fetchCloud(`/${id}/${variant}`, {method:"PUT",headers:date,body});
           const saved = await response.json();
+          if (saved.id !== id || saved.variant !== variant || (variant === "raw" && saved.digest !== digest)) {
+            throw new Error("Shared library did not confirm the uploaded recording");
+          }
           cloudRuns = [...cloudRuns.filter((run)=>run.id!==id || run.variant!==variant),saved];
         }
         if (dirty.get(id) === row) dirty.delete(id);
@@ -164,9 +171,9 @@ async function download() {
     const known = cached?.crc === crc && cached.bytes?.length === +size ? cached : null;
     transfer = {id,crc,count:known ? +size : 0,bytes:known?.bytes || new Uint8Array(+size)};
   }
-  queue = "transferring";
   const {id,crc,count,bytes} = transfer;
   if (count < bytes.length) {
+    queue = "transferring";
     const response = await robot.request(`log read ${id} ${count}`);
     if (response === "LOG busy") return;
     const prefix = `LOG data ${id} ${count} `;
@@ -178,8 +185,14 @@ async function download() {
     transfer.count += hex.length/2;
     return;
   }
-  const metadata = runMetadata(bytes,parseInt(crc,16),id);
-  await merge({id,crc,bytes,...metadata});
+  if (!transfer.digest) {
+    const metadata = runMetadata(bytes,parseInt(crc,16),id);
+    await merge({id,crc,bytes,...metadata});
+    transfer.digest = await sha256(bytes);
+    void syncCloud();
+  }
+  queue = "awaiting-cloud";
+  if (!cloudRuns.some((run)=>run.id===id && run.variant==="raw" && run.digest===transfer.digest)) return;
   const response = await robot.request(`log ack ${id} ${crc}`);
   if (response === "LOG busy") return;
   if (response !== `LOG cleared ${id}`) { transfer=null; throw new Error(response); }
@@ -206,7 +219,7 @@ async function pump() {
       } else if (samples.at(-1)?.mode==="idle") {
         try { await download(); } catch (e) { queue="error"; error=e.message; transfer=null; nextQueue=Date.now()+1800; }
       } else if (samples.at(-1)?.mode==="armed") queue="waiting";
-      await delay(transfer ? 12 : 35);
+      await delay(transfer && !transfer.digest ? 12 : 35);
     }
   } catch (e) { status="error"; detail=e.message; robot.device?.gatt?.disconnect(); }
   finally {
@@ -222,7 +235,7 @@ export async function siteApi(path, options) {
     const after=Number(new URL(path,location.origin).searchParams.get("after") || 0);
     return {kind:status,transport:"bluetooth",detail,queue,queueError:error,config,ports:[],events:[],
       stream,savedCount,cloudStatus,samples:samples.filter((x)=>x.seq>after),
-      progress:transfer && {id:transfer.id,count:transfer.count,size:transfer.bytes.length}};
+      progress:transfer && !transfer.digest ? {id:transfer.id,count:transfer.count,size:transfer.bytes.length} : null};
   }
   if (path==="/api/runs") return libraryRuns();
   const replay = /^\/api\/run\/([0-9a-f]{16})$/.exec(path);
