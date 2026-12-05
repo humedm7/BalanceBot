@@ -1,0 +1,12 @@
+# BalanceBot
+
+The assembled MINI P5 uses the Mid battery position, two 17HS19-2004S1 steppers, 90 mm wheels and Rev C wiring with the shared DIS pull-up. Start with the [bench status](03%20-%20Bench%20Tests/README.md#assembled-bench-status) and [guided MicroPython commissioning](03%20-%20Bench%20Tests/Commissioning/README.md). The accepted commissioning record supplies the same +2° trim to the [simulator](04%20-%20Simulation/README.md) and [firmware](05%20-%20Firmware/README.md). The [powered USB traces](03%20-%20Bench%20Tests/Balance%20Tuning/USB%20Trials/README.md) show failed floor attempts. Sustained powered balance remains unverified.
+
+- [01 · Hardware](01%20-%20Hardware/README.md) is the source of truth for the stepper-driven build's bill of materials, installed CAD, dimensions, and reference files. [Battery holder print ZIP](01%20-%20Hardware/Chassis/BalanceBot-MINI-P5-Battery-Holders-Print.zip) · [3D assembly viewer](01%20-%20Hardware/CAD/BalanceBot-Assembly-Viewer.html)
+- [02 · Circuit](02%20-%20Circuit/README.md) contains the full wiring diagram, carrier settings and DIS reset check.
+- [03 · Bench tests](03%20-%20Bench%20Tests/README.md) contains commissioning, diagnostic scripts and dated measurements.
+- [04 · Simulation](04%20-%20Simulation/README.md) covers the live PD and LQR simulator, startup, motor assumptions and qualification results.
+- [05 · Firmware](05%20-%20Firmware/README.md) contains the C++ controller, [assembled robot config](05%20-%20Firmware/MiniP5Lqr/robot_config.h), and the [flat-to-upright start sequence](05%20-%20Firmware/README.md#3-start-standalone-balancing).
+- [06 · BalanceBot Dashboard](06%20-%20Dashboard/README.md) covers live USB and Bluetooth monitoring, the simulator, remote control, and shared run replay. [Mac launcher](06%20-%20Dashboard/Open%20BalanceBot%20Dashboard.command)
+
+[Balance tuning recordings](03%20-%20Bench%20Tests/Balance%20Tuning/README.md) live in the local archive and the private Site. The source repo contains the accepted calibration summary, code, hardware assets, and generated simulation results. Historic bench traces, videos, and backup snapshots stay in the original project archive.

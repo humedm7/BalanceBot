@@ -1,0 +1,300 @@
+{
+  "observed": {
+    "programmed_pulses_per_frame_per_side": 4,
+    "programmed_step_rate_hz": 800,
+    "abort_trials": [
+      {
+        "idle_seen_us": 359,
+        "edges_at_fault_snapshot": 101,
+        "edges_to_idle": 0,
+        "total_edges": 101,
+        "post_stop_idle_edges": 0,
+        "tx_stopped": true,
+        "side": "left",
+        "active_on_fault": true,
+        "dis_high_observed": true,
+        "delay_ms": 125,
+        "dis_high_check_us": 200,
+        "abort_return_us": 304
+      },
+      {
+        "idle_seen_us": 201,
+        "edges_at_fault_snapshot": 101,
+        "edges_to_idle": 0,
+        "total_edges": 101,
+        "post_stop_idle_edges": 0,
+        "tx_stopped": true,
+        "side": "left",
+        "active_on_fault": true,
+        "dis_high_observed": true,
+        "delay_ms": 126,
+        "dis_high_check_us": 146,
+        "abort_return_us": 185
+      },
+      {
+        "idle_seen_us": 170,
+        "edges_at_fault_snapshot": 110,
+        "edges_to_idle": 0,
+        "total_edges": 110,
+        "post_stop_idle_edges": 0,
+        "tx_stopped": true,
+        "side": "left",
+        "active_on_fault": true,
+        "dis_high_observed": true,
+        "delay_ms": 137,
+        "dis_high_check_us": 120,
+        "abort_return_us": 158
+      },
+      {
+        "idle_seen_us": 326,
+        "edges_at_fault_snapshot": 101,
+        "edges_to_idle": 0,
+        "total_edges": 101,
+        "post_stop_idle_edges": 0,
+        "tx_stopped": true,
+        "side": "right",
+        "active_on_fault": true,
+        "dis_high_observed": true,
+        "delay_ms": 125,
+        "dis_high_check_us": 171,
+        "abort_return_us": 276
+      },
+      {
+        "idle_seen_us": 223,
+        "edges_at_fault_snapshot": 101,
+        "edges_to_idle": 0,
+        "total_edges": 101,
+        "post_stop_idle_edges": 0,
+        "tx_stopped": true,
+        "side": "right",
+        "active_on_fault": true,
+        "dis_high_observed": true,
+        "delay_ms": 126,
+        "dis_high_check_us": 160,
+        "abort_return_us": 198
+      },
+      {
+        "idle_seen_us": 175,
+        "edges_at_fault_snapshot": 110,
+        "edges_to_idle": 0,
+        "total_edges": 110,
+        "post_stop_idle_edges": 0,
+        "tx_stopped": true,
+        "side": "right",
+        "active_on_fault": true,
+        "dis_high_observed": true,
+        "delay_ms": 137,
+        "dis_high_check_us": 124,
+        "abort_return_us": 162
+      }
+    ],
+    "frame_period_us": 5000,
+    "scheduled_collection_interval_frames": 100,
+    "frame_runs": [
+      {
+        "expected_edges_without_skips": 4000,
+        "observed_edges": 3992,
+        "skipped_busy_frames": 2,
+        "frames": 1000,
+        "expected_edges_for_submitted_frames": 3992,
+        "late_frames": 0,
+        "trains_completed": [
+          true,
+          true
+        ],
+        "sense": "left",
+        "gc": "automatic",
+        "submitted": 998
+      },
+      {
+        "expected_edges_without_skips": 4000,
+        "observed_edges": 3992,
+        "skipped_busy_frames": 2,
+        "frames": 1000,
+        "expected_edges_for_submitted_frames": 3992,
+        "late_frames": 0,
+        "trains_completed": [
+          true,
+          true
+        ],
+        "sense": "right",
+        "gc": "automatic",
+        "submitted": 998
+      },
+      {
+        "expected_edges_without_skips": 4000,
+        "observed_edges": 4000,
+        "skipped_busy_frames": 0,
+        "frames": 1000,
+        "expected_edges_for_submitted_frames": 4000,
+        "late_frames": 0,
+        "trains_completed": [
+          true,
+          true
+        ],
+        "sense": "left",
+        "gc": "scheduled",
+        "submitted": 1000
+      },
+      {
+        "expected_edges_without_skips": 4000,
+        "observed_edges": 4000,
+        "skipped_busy_frames": 0,
+        "frames": 1000,
+        "expected_edges_for_submitted_frames": 4000,
+        "late_frames": 0,
+        "trains_completed": [
+          true,
+          true
+        ],
+        "sense": "right",
+        "gc": "scheduled",
+        "submitted": 1000
+      }
+    ],
+    "abort_train_pulses": 1600,
+    "final_dis_high_observed": true
+  },
+  "frame_timing": [
+    {
+      "gc": "automatic",
+      "sense": "left",
+      "release_lateness_us": {
+        "p99": 14,
+        "max": 14
+      },
+      "submit_work_us": {
+        "p99": 190,
+        "max": 1604
+      },
+      "release_to_ready_us": {
+        "p99": 200,
+        "max": 1618
+      },
+      "scheduled_collect_us": {
+        "p99": 0,
+        "max": 0
+      },
+      "release_to_frame_end_us": {
+        "p99": 200,
+        "max": 1618
+      },
+      "skipped_frame_indices": [
+        403,
+        805
+      ],
+      "submission_us_before_skip": [
+        1604,
+        1574
+      ],
+      "explicit_collections": 0
+    },
+    {
+      "gc": "automatic",
+      "sense": "right",
+      "release_lateness_us": {
+        "p99": 12,
+        "max": 13
+      },
+      "submit_work_us": {
+        "p99": 187,
+        "max": 1598
+      },
+      "release_to_ready_us": {
+        "p99": 199,
+        "max": 1608
+      },
+      "scheduled_collect_us": {
+        "p99": 0,
+        "max": 0
+      },
+      "release_to_frame_end_us": {
+        "p99": 199,
+        "max": 1608
+      },
+      "skipped_frame_indices": [
+        401,
+        801
+      ],
+      "submission_us_before_skip": [
+        1598,
+        1577
+      ],
+      "explicit_collections": 0
+    },
+    {
+      "gc": "scheduled",
+      "sense": "left",
+      "release_lateness_us": {
+        "p99": 14,
+        "max": 16
+      },
+      "submit_work_us": {
+        "p99": 212,
+        "max": 734
+      },
+      "release_to_ready_us": {
+        "p99": 219,
+        "max": 747
+      },
+      "scheduled_collect_us": {
+        "p99": 0,
+        "max": 1319
+      },
+      "release_to_frame_end_us": {
+        "p99": 747,
+        "max": 1510
+      },
+      "skipped_frame_indices": [],
+      "submission_us_before_skip": [],
+      "explicit_collections": 10
+    },
+    {
+      "gc": "scheduled",
+      "sense": "right",
+      "release_lateness_us": {
+        "p99": 14,
+        "max": 14
+      },
+      "submit_work_us": {
+        "p99": 232,
+        "max": 772
+      },
+      "release_to_ready_us": {
+        "p99": 246,
+        "max": 784
+      },
+      "scheduled_collect_us": {
+        "p99": 0,
+        "max": 1331
+      },
+      "release_to_frame_end_us": {
+        "p99": 784,
+        "max": 1507
+      },
+      "skipped_frame_indices": [],
+      "submission_us_before_skip": [],
+      "explicit_collections": 10
+    }
+  ],
+  "fault_timing": {
+    "dis_high_check_us": {
+      "min": 120,
+      "max": 200
+    },
+    "idle_seen_us": {
+      "min": 170,
+      "max": 359
+    },
+    "edges_to_idle": {
+      "min": 0,
+      "max": 0
+    },
+    "post_stop_idle_edges": {
+      "min": 0,
+      "max": 0
+    }
+  },
+  "raw_sha256": "cdee701ad407f0382dac6b236c8bc38a891c192888554932046fdb2227dd9711",
+  "script_sha256": "7fc40fac282afd000fe632bcb1cad299b7b386281c20621abe63d8031ecdf1d9"
+}

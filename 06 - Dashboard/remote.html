@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BalanceBot Control</title>
+<link rel="stylesheet" href="./remote.css">
+<script type="module" src="./remote.mjs"></script>
+</head>
+<body>
+<main>
+  <header><a id="home" href="/">BalanceBot</a><span>MINI P5</span></header>
+  <div class="heading"><h1>Remote control</h1><button id="connect">Connect Bluetooth</button></div>
+  <section class="panel">
+    <div class="state" aria-live="polite"><span id="connection">Disconnected</span><strong id="mode">—</strong></div>
+    <div class="readings"><div><span>Pitch</span><strong id="pitch">—</strong></div><div><span>Wheel command</span><strong id="wheel">—</strong></div></div>
+    <p id="message" role="status">Lift the bot into balance before driving.</p>
+    <div id="joystick" class="joystick" tabindex="0" role="group" aria-label="Joystick. Use arrow keys or drag. Release to stop.">
+      <span class="forward">Forward</span><span class="reverse">Reverse</span><span class="left">Left</span><span class="right">Right</span><div id="thumb"></div>
+    </div>
+    <p class="guide">Hold an arrow key or drag the joystick. Release to stop. Mix forward or reverse with a turn, or turn in place.</p>
+    <button id="stop" class="secondary">Stop motion</button>
+  </section>
+  <section class="panel" id="library">
+    <div class="state"><h2>Run library</h2><span id="sync">Waiting for a connection</span></div>
+    <ul id="runs"></ul>
+    <a id="mac-library" href="/#runs" hidden>Open run library</a>
+    <canvas id="trace" height="140" hidden aria-label="Saved pitch trace"></canvas>
+  </section>
+</main>
+</body>
+</html>

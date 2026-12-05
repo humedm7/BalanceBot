@@ -1,0 +1,14 @@
+{
+  "name": "Motor-to-hub assembly constraint",
+  "qty": 2,
+  "strategy": "Mate shaft and hub axes; set axial gap between facing raised collars.",
+  "dimensions": {
+    "raised_motor_boss_to_raised_hub_collar_gap": {
+      "value": 13,
+      "status": "approximate_user"
+    }
+  },
+  "notes": [
+    "13 mm is between raised face on motor locating boss and raised face on hub collar, NOT flat motor mounting face or wheel face. Flat motor mounting plane to hub raised face = motor boss height + 13 mm. To main hub near face add 2.5 mm. Check shaft engagement against actual shaft length and bore depth."
+  ]
+}

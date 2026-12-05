@@ -1,0 +1,19 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+*.bbr
+__pycache__/
+*.py[cod]
+node_modules/
+**/dist/
+**/.firmware-build/
+**/.wrangler/
+**/.sites-runtime/
+/03 - Bench Tests/**/*.csv
+/03 - Bench Tests/**/*.jsonl
+/03 - Bench Tests/**/*.MOV
+/03 - Bench Tests/**/*.mov
+/03 - Bench Tests/**/*.mp4
+/03 - Bench Tests/Balance Tuning/*/run.json
+/04 - Simulation/Archive/*.zip

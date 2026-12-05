@@ -1,0 +1,45 @@
+{
+  "name": "Battery attached charging lead",
+  "qty": 1,
+  "strategy": "Custom approximate external cylindrical housing and flexible cable.",
+  "dimensions": {
+    "total_length": {
+      "value": 139.7,
+      "status": "measured"
+    },
+    "housing_length": {
+      "value": 38,
+      "status": "approximate_user"
+    },
+    "wide_diameter": {
+      "value": 11.25,
+      "status": "measured"
+    },
+    "narrow_diameter_range": {
+      "value": [
+        8.4,
+        8.53
+      ],
+      "status": "measured"
+    },
+    "wide_section_length": {
+      "value": 22.38,
+      "status": "measured"
+    },
+    "narrow_section_length": {
+      "value": 15.62,
+      "status": "calculated"
+    },
+    "wire_od": {
+      "value": 4.84,
+      "status": "measured"
+    },
+    "free_wire_length": {
+      "value": 101.7,
+      "status": "calculated"
+    }
+  },
+  "notes": [
+    "Free wire length assumes overall includes connector. Internal mating bore not measured; no fabricated contact dimensions. Mass included in battery."
+  ]
+}

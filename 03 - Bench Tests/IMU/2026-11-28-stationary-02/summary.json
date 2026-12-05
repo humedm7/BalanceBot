@@ -1,0 +1,107 @@
+{
+  "test": "MINI P5 USB-only IMU fresh-sample test",
+  "date": "2026-11-28",
+  "port": "/dev/cu.usbmodem143101",
+  "observed": {
+    "micropython": "1.29.0",
+    "previous_registers": [
+      [
+        18,
+        4
+      ],
+      [
+        16,
+        0
+      ],
+      [
+        17,
+        0
+      ]
+    ],
+    "i2c_hz": 400000,
+    "address": 107,
+    "i2c_scan": [
+      107
+    ],
+    "scl_gpio": 12,
+    "configured_registers": [
+      [
+        18,
+        68
+      ],
+      [
+        16,
+        80
+      ],
+      [
+        17,
+        84
+      ]
+    ],
+    "elapsed_us": 30000229,
+    "i2c_errors": 0,
+    "board": "Generic ESP32S3 module with ESP32-S3",
+    "original_registers_restored": true,
+    "samples": 12424,
+    "who_am_i": 108,
+    "capture_status": "complete",
+    "sda_gpio": 11
+  },
+  "statistics": {
+    "gyro": {
+      "samples": 6212,
+      "capture_span_us": 29995534,
+      "rate_hz": 207.06415828436326,
+      "gap_min_us": 2227,
+      "gap_median_us": 4745,
+      "gap_p95_us": 5090,
+      "gap_p99_us": 5096,
+      "gap_max_us": 7533,
+      "gaps_over_1_5_nominal_period": 12,
+      "stationary_axes": {
+        "units": "deg/s",
+        "mean_xyz": [
+          0.046141741790083714,
+          -0.9031797327752737,
+          -0.12382686735350935
+        ],
+        "residual_rms_xyz": [
+          0.03368576127884391,
+          0.027080557242175608,
+          0.03424193318230743
+        ]
+      }
+    },
+    "accel": {
+      "samples": 6212,
+      "capture_span_us": 29995534,
+      "rate_hz": 207.06415828436326,
+      "gap_min_us": 2227,
+      "gap_median_us": 4745,
+      "gap_p95_us": 5090,
+      "gap_p99_us": 5096,
+      "gap_max_us": 7533,
+      "gaps_over_1_5_nominal_period": 12,
+      "stationary_axes": {
+        "units": "g",
+        "mean_xyz": [
+          -0.008963690759819704,
+          -0.03345351159047006,
+          1.0106328580167419
+        ],
+        "residual_rms_xyz": [
+          0.0008671983505667143,
+          0.0007464460380549041,
+          0.0007835382524016436
+        ],
+        "mean_norm_g": 1.0112267649355753
+      }
+    }
+  },
+  "timestamp": "ESP32 ticks_us at observation of data-ready status; polling quantization applies",
+  "accel_g_per_count": 6.1e-05,
+  "gyro_deg_per_second_per_count": 0.0175,
+  "nominal_odr_hz": 208,
+  "raw_sha256": "78afe52fe09eabf0588f4bc1d06e910ef1c8e6aa271bc8c1a6edaf15e4e3a4b5",
+  "script_sha256": "d34b8cfc3f21054baef83df14e92d7f8289afe06214b63bc9b71398242d74fa1"
+}

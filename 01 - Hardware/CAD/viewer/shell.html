@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BalanceBot MINI P5 | Assembly viewer</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#edf0ed;color:#172b31;font:15px system-ui,sans-serif}
+  header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 1.5rem;background:#162b33;color:#f3f7f4}
+  header p{margin:0;color:#bbd0cc}h1{font-size:1.45rem;margin:0}h2{font-size:1.02rem;margin:.4rem 0 .7rem}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 19rem;min-height:calc(100dvh - 65px)}
+  #stage{position:relative;min-height:520px;background:#dde5e2;overflow:hidden}
+  canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none}
+  #views{position:absolute;top:1rem;left:1rem;display:flex;flex-wrap:wrap;gap:.45rem;z-index:1}
+  #viewnote{position:absolute;bottom:1rem;left:1rem;padding:.5rem .75rem;background:#f3f7f3e8;border-radius:6px;color:#354c4f}
+  aside{background:#f9faf7;padding:1rem 1.15rem;border-left:1px solid #c0ceca}
+  section+section{border-top:1px solid #d6e0da;margin-top:1rem;padding-top:1rem}
+  label{display:block;margin:.46rem 0;color:#263e43}button,select{font:inherit;border:1px solid #a5b9b5;border-radius:5px;padding:.43rem .65rem;background:#f8fbf7;color:#16363b}
+  button:hover{background:#d4e6df;cursor:pointer}input{accent-color:#286963}input[type=range],select{width:100%}
+  .row{display:flex;justify-content:space-between;gap:.6rem}small{color:#4f6668}#status{margin:.6rem 0;min-height:1.35rem;color:#274f4d}
+  dl{display:grid;grid-template-columns:1fr auto;gap:.45rem .7rem;margin:0}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+  @media(max-width:730px){header{padding:.8rem}header p{display:none}main{grid-template-columns:1fr}#stage{min-height:57dvh}aside{border-left:none;border-top:1px solid #c0ceca}}
+</style>
+<header><h1>BalanceBot MINI P5</h1><p>Assembly viewer</p></header>
+<main>
+  <div id="stage" aria-label="Interactive three-dimensional assembly">
+    <div id="views"><button data-view="iso">Isometric</button><button data-view="front">Front</button><button data-view="side">Side</button><button data-view="top">Top</button></div>
+    <div id="viewnote">Drag to rotate · Scroll to zoom · Click a part to select</div>
+  </div>
+  <aside>
+    <section>
+      <h2>Assembly</h2>
+      <label for="height">Battery position</label>
+      <select id="height"><option value="0">Low</option><option value="12" selected>Mid · +12 mm</option><option value="24">High · +24 mm</option></select>
+      <label class="row" for="explode">Exploded view <output id="amount">0%</output></label>
+      <input id="explode" type="range" min="0" max="100" value="0">
+    </section>
+    <section>
+      <h2>Parts</h2><div id="sections"></div>
+      <label for="part">Inspect a part</label><select id="part"><option value="">Select a part</option></select>
+      <div class="row"><button id="isolate" disabled>Isolate</button><button id="show">Show all</button></div>
+      <p id="status" role="status">Loading assembly…</p>
+    </section>
+    <section>
+      <h2>Battery holder fit</h2>
+      <dl><dt>Pack length</dt><dd>107.55 mm</dd><dt>Seat gap</dt><dd>109.55 mm</dd><dt>Pad allowance per end</dt><dd>1.00 mm</dd><dt>Upper lip overlap</dt><dd>8.30 mm</dd><dt>Side-frame thickness</dt><dd>5.00 mm</dd><dt>Insert / screw length</dt><dd>4 / 10 mm</dd><dt>Screw projection</dt><dd>5.00 mm</dd><dt>Tip cavity depth</dt><dd>6.40 mm</dd></dl>
+    </section>
+  </aside>
+</main>
+<script type="application/octet-stream" id="meshes">{{MESHES}}</script>
+<script>{{BUNDLE}}</script>
+</html>

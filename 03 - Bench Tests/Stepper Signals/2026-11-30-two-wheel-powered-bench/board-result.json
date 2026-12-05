@@ -1,0 +1,167 @@
+{
+  "source": "Transcribed from the powered Nano run console",
+  "setup": {
+    "powered": true,
+    "load": "wheels only, chassis unassembled",
+    "step_gpios_left_right": [
+      5,
+      7
+    ],
+    "dir_gpios_left_right": [
+      6,
+      8
+    ],
+    "dis_gpio": 9,
+    "pulse_high_us": 4,
+    "microstep_divisor": 8,
+    "nominal_phase_current_a": 1.5,
+    "video_nominal_fps": 60
+  },
+  "initial_dis": 1,
+  "runs": [
+    {
+      "label": "quarter_turn_out",
+      "command": {
+        "dir_levels_left_right": [
+          0,
+          1
+        ],
+        "pulses_per_wheel": 400,
+        "rate_hz": 200,
+        "nominal_ms": 2000,
+        "disable_after_ms": null
+      },
+      "completed": {
+        "elapsed_us": 2001222,
+        "actual_dis_us": null,
+        "between_queue_returns_us": 430,
+        "dis": 1
+      }
+    },
+    {
+      "label": "quarter_turn_return",
+      "command": {
+        "dir_levels_left_right": [
+          1,
+          0
+        ],
+        "pulses_per_wheel": 400,
+        "rate_hz": 200,
+        "nominal_ms": 2000,
+        "disable_after_ms": null
+      },
+      "completed": {
+        "elapsed_us": 2000932,
+        "actual_dis_us": null,
+        "between_queue_returns_us": 308,
+        "dis": 1
+      }
+    },
+    {
+      "label": "shared_dis_stop",
+      "command": {
+        "dir_levels_left_right": [
+          0,
+          1
+        ],
+        "pulses_per_wheel": 600,
+        "rate_hz": 200,
+        "nominal_ms": 3000,
+        "disable_after_ms": 1000
+      },
+      "completed": {
+        "elapsed_us": 3001500,
+        "actual_dis_us": 1000606,
+        "between_queue_returns_us": 700,
+        "dis": 1
+      }
+    },
+    {
+      "label": "speed_400",
+      "command": {
+        "dir_levels_left_right": [
+          0,
+          1
+        ],
+        "pulses_per_wheel": 3200,
+        "rate_hz": 400,
+        "nominal_ms": 8500,
+        "disable_after_ms": null,
+        "plateau_pulses_per_wheel": 3000
+      },
+      "completed": {
+        "elapsed_us": 8505209,
+        "actual_dis_us": null,
+        "between_queue_returns_us": 2356,
+        "dis": 1
+      }
+    },
+    {
+      "label": "speed_800",
+      "command": {
+        "dir_levels_left_right": [
+          0,
+          1
+        ],
+        "pulses_per_wheel": 3200,
+        "rate_hz": 800,
+        "nominal_ms": 5000,
+        "disable_after_ms": null,
+        "plateau_pulses_per_wheel": 2800
+      },
+      "completed": {
+        "elapsed_us": 5004730,
+        "actual_dis_us": null,
+        "between_queue_returns_us": 2208,
+        "dis": 1
+      }
+    },
+    {
+      "label": "speed_1600",
+      "command": {
+        "dir_levels_left_right": [
+          0,
+          1
+        ],
+        "pulses_per_wheel": 3200,
+        "rate_hz": 1600,
+        "nominal_ms": 3375,
+        "disable_after_ms": null,
+        "plateau_pulses_per_wheel": 2600
+      },
+      "completed": {
+        "elapsed_us": 3379724,
+        "actual_dis_us": null,
+        "between_queue_returns_us": 2202,
+        "dis": 1
+      }
+    },
+    {
+      "label": "speed_3200",
+      "command": {
+        "dir_levels_left_right": [
+          0,
+          1
+        ],
+        "pulses_per_wheel": 3200,
+        "rate_hz": 3200,
+        "nominal_ms": 2622,
+        "disable_after_ms": null,
+        "plateau_pulses_per_wheel": 2400
+      },
+      "completed": {
+        "elapsed_us": 2628531,
+        "actual_dis_us": null,
+        "between_queue_returns_us": 2210,
+        "dis": 1
+      }
+    }
+  ],
+  "finish": {
+    "dis": 1,
+    "step_levels_left_right": [
+      0,
+      0
+    ]
+  }
+}

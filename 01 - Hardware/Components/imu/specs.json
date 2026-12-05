@@ -1,0 +1,123 @@
+{
+  "name": "Hongwei HW-123 GY-521 MPU-6050 (ITG/MPU)",
+  "qty": 1,
+  "strategy": "Normalize the supplied STEP to the PCB back face at Z=0; add one straight through-hole header.",
+  "dimensions": {
+    "pcb_xy": {
+      "value": [
+        21.0,
+        16.0
+      ],
+      "status": "supplied_step"
+    },
+    "pcb_thickness": {
+      "value": 1.6,
+      "status": "supplied_step"
+    },
+    "pcb_plus_components_height": {
+      "value": 3.7,
+      "status": "supplied_step"
+    },
+    "header_first_pin_xy": {
+      "value": [
+        1.61,
+        1.1
+      ],
+      "status": "supplied_step"
+    },
+    "pin_pitch": {
+      "value": 2.54,
+      "status": "supplied_step"
+    },
+    "header_hole_diameter": {
+      "value": 1.0,
+      "status": "supplied_step"
+    },
+    "mount_hole_diameter": {
+      "value": 3.0,
+      "status": "supplied_step"
+    },
+    "mount_hole_centers_xy": {
+      "value": [
+        [
+          2.88,
+          13.2
+        ],
+        [
+          18.12,
+          13.2
+        ]
+      ],
+      "status": "supplied_step"
+    },
+    "pin_rows": {
+      "value": 1,
+      "status": "supplied_step"
+    },
+    "pins_per_row": {
+      "value": 8,
+      "status": "supplied_step"
+    },
+    "header_width": {
+      "value": 2.54,
+      "status": "nominal_header"
+    },
+    "header_height": {
+      "value": 2.54,
+      "status": "nominal_header"
+    },
+    "pin_square": {
+      "value": 0.64,
+      "status": "nominal_header"
+    },
+    "pin_exposed_below_header": {
+      "value": 6.0,
+      "status": "nominal_header"
+    },
+    "underside_projection": {
+      "value": 8.54,
+      "status": "calculated"
+    },
+    "overall_height": {
+      "value": 12.24,
+      "status": "calculated"
+    }
+  },
+  "installed_mass_g": {
+    "value": 1.6,
+    "status": "comparable_module_estimate",
+    "source": "https://afghangoat.hu/imports/publications/avionika_documentation_final.pdf#page=11",
+    "notes": "Comparable GY-521. Exact HW-123 installed mass has not been measured."
+  },
+  "electrical": {
+    "board_vcc_range_v": [
+      3,
+      5
+    ],
+    "balancebot_vcc_v": 3.3,
+    "i2c_addresses": [
+      "0x68",
+      "0x69"
+    ],
+    "who_am_i": {
+      "register": "0x75",
+      "value": "0x68"
+    },
+    "header": [
+      "VCC",
+      "GND",
+      "SCL",
+      "SDA",
+      "XDA",
+      "XCL",
+      "AD0",
+      "INT"
+    ]
+  },
+  "sources": [
+    "https://www.szhwmake.com/prod_view.aspx?FId=t3%3A95%3A3&Id=322&TypeId=95",
+    "https://product.tdk.com/en/search/sensor/mortion-inertial/imu/info?part_no=MPU-6050",
+    "https://dfimg.dfrobot.com/enshop/image/data/SEN0142/RM-MPU-6000A.pdf",
+    "https://afghangoat.hu/imports/publications/avionika_documentation_final.pdf#page=11"
+  ]
+}

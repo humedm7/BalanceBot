@@ -1,0 +1,143 @@
+{
+  "test": "MINI P5 IMU chat-cued tilt sign",
+  "observed": {
+    "micropython": "1.29.0",
+    "previous_registers": [
+      [
+        18,
+        4
+      ],
+      [
+        16,
+        0
+      ],
+      [
+        17,
+        0
+      ]
+    ],
+    "i2c_hz": 400000,
+    "address": 107,
+    "i2c_scan": [
+      107
+    ],
+    "scl_gpio": 12,
+    "configured_registers": [
+      [
+        18,
+        68
+      ],
+      [
+        16,
+        80
+      ],
+      [
+        17,
+        84
+      ]
+    ],
+    "elapsed_us": 30000054,
+    "i2c_errors": 0,
+    "board": "Generic ESP32S3 module with ESP32-S3",
+    "original_registers_restored": true,
+    "samples": 12424,
+    "who_am_i": 108,
+    "capture_status": "complete",
+    "sda_gpio": 11
+  },
+  "stationary_gyro_bias_dps_xyz": [
+    0.0569444444444441,
+    -0.9120289855072465,
+    -0.11554347826086925
+  ],
+  "sensor_y_accel_angle_upright_deg": -90.10846821636736,
+  "poses": {
+    "initial_flat": {
+      "time_s": [
+        1.0,
+        8.0
+      ],
+      "accel_angle_about_sensor_y_relative_deg": 0.0,
+      "median_accel_g_xyz": [
+        0.999485,
+        -0.011833999999999999,
+        -0.0018909999999999999
+      ]
+    },
+    "forward_hold": {
+      "time_s": [
+        16.5,
+        17.8
+      ],
+      "accel_angle_about_sensor_y_relative_deg": -8.493295844865798,
+      "median_accel_g_xyz": [
+        0.9858819999999999,
+        -0.009333,
+        -0.149023
+      ]
+    },
+    "flat_return": {
+      "time_s": [
+        20.3,
+        23.0
+      ],
+      "accel_angle_about_sensor_y_relative_deg": 0.47903798536093234,
+      "median_accel_g_xyz": [
+        0.99979,
+        -0.011773,
+        0.0064659999999999995
+      ]
+    },
+    "backward_hold": {
+      "time_s": [
+        26.7,
+        29.9
+      ],
+      "accel_angle_about_sensor_y_relative_deg": 10.610989843259787,
+      "median_accel_g_xyz": [
+        0.986065,
+        -0.015799,
+        0.182817
+      ]
+    }
+  },
+  "transitions": {
+    "tilt_forward": {
+      "time_s": [
+        8.7,
+        17.8
+      ],
+      "gyro_rotation_deg_xyz": [
+        0.07023874902778134,
+        -8.57550047692027,
+        -0.12850536288043726
+      ]
+    },
+    "return_flat": {
+      "time_s": [
+        17.8,
+        20.5
+      ],
+      "gyro_rotation_deg_xyz": [
+        0.09531580805555705,
+        9.274804963768133,
+        0.1767486519021725
+      ]
+    },
+    "tilt_backward": {
+      "time_s": [
+        22.95,
+        26.65
+      ],
+      "gyro_rotation_deg_xyz": [
+        0.3331836695833323,
+        10.482864300163062,
+        0.34431639336956327
+      ]
+    }
+  },
+  "finding": "For the bench pose, forward-positive rate equals minus bias-corrected sensor gyro Y. Forward-positive angle equals minus the relative accelerometer Y-axis angle.",
+  "scope": "Initial flat, forward, flat return, and backward were acquired. The final return after the backward hold falls outside the recorded window. Recheck the sign after mounting.",
+  "raw_sha256": "851e671b4444ff23e07dfd9acca96992fb1c73c2fca800cc7981175e0655eb0c",
+  "script_sha256": "d34b8cfc3f21054baef83df14e92d7f8289afe06214b63bc9b71398242d74fa1"
+}

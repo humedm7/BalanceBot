@@ -1,0 +1,311 @@
+{
+  "nominal_rate_hz": 800,
+  "test": "rev_c_step_dir_dis_usb_loopback",
+  "level_order": [
+    "left_dir",
+    "right_dir",
+    "dis"
+  ],
+  "level_jumpers_gpio": [
+    [
+      6,
+      17
+    ],
+    [
+      8,
+      18
+    ],
+    [
+      9,
+      21
+    ]
+  ],
+  "step_trains": [
+    {
+      "measurements": [
+        {
+          "sense": "left",
+          "idle_edges": 0,
+          "observed_rising_edges": 1600,
+          "passed": true,
+          "transmit_elapsed_us": 2001696,
+          "completed": true,
+          "expected_rising_edges": 1600
+        },
+        {
+          "sense": "right",
+          "idle_edges": 0,
+          "observed_rising_edges": 0,
+          "passed": true,
+          "transmit_elapsed_us": 2001440,
+          "completed": true,
+          "expected_rising_edges": 0
+        }
+      ],
+      "passed": true,
+      "side": "left",
+      "dir_level": 0
+    },
+    {
+      "measurements": [
+        {
+          "sense": "left",
+          "idle_edges": 0,
+          "observed_rising_edges": 1600,
+          "passed": true,
+          "transmit_elapsed_us": 2001488,
+          "completed": true,
+          "expected_rising_edges": 1600
+        },
+        {
+          "sense": "right",
+          "idle_edges": 0,
+          "observed_rising_edges": 0,
+          "passed": true,
+          "transmit_elapsed_us": 2001452,
+          "completed": true,
+          "expected_rising_edges": 0
+        }
+      ],
+      "passed": true,
+      "side": "left",
+      "dir_level": 1
+    },
+    {
+      "measurements": [
+        {
+          "sense": "left",
+          "idle_edges": 0,
+          "observed_rising_edges": 0,
+          "passed": true,
+          "transmit_elapsed_us": 2001686,
+          "completed": true,
+          "expected_rising_edges": 0
+        },
+        {
+          "sense": "right",
+          "idle_edges": 0,
+          "observed_rising_edges": 1600,
+          "passed": true,
+          "transmit_elapsed_us": 2001451,
+          "completed": true,
+          "expected_rising_edges": 1600
+        }
+      ],
+      "passed": true,
+      "side": "right",
+      "dir_level": 0
+    },
+    {
+      "measurements": [
+        {
+          "sense": "left",
+          "idle_edges": 0,
+          "observed_rising_edges": 0,
+          "passed": true,
+          "transmit_elapsed_us": 2001491,
+          "completed": true,
+          "expected_rising_edges": 0
+        },
+        {
+          "sense": "right",
+          "idle_edges": 0,
+          "observed_rising_edges": 1600,
+          "passed": true,
+          "transmit_elapsed_us": 2001461,
+          "completed": true,
+          "expected_rising_edges": 1600
+        }
+      ],
+      "passed": true,
+      "side": "right",
+      "dir_level": 1
+    }
+  ],
+  "idle_disabled_edges_left_right": [
+    0,
+    0
+  ],
+  "idle_window_ms": 250,
+  "passed": true,
+  "programmed_high_us": 4,
+  "step_jumpers_gpio_left_right": [
+    [
+      5,
+      10
+    ],
+    [
+      7,
+      38
+    ]
+  ],
+  "level_checks": [
+    {
+      "expected": [
+        0,
+        0,
+        1
+      ],
+      "observed": [
+        0,
+        0,
+        1
+      ],
+      "passed": true,
+      "check": "initial_disabled"
+    },
+    {
+      "expected": [
+        1,
+        0,
+        1
+      ],
+      "observed": [
+        1,
+        0,
+        1
+      ],
+      "passed": true,
+      "check": "left_dir_high"
+    },
+    {
+      "expected": [
+        0,
+        1,
+        1
+      ],
+      "observed": [
+        0,
+        1,
+        1
+      ],
+      "passed": true,
+      "check": "right_dir_high"
+    },
+    {
+      "expected": [
+        0,
+        1,
+        0
+      ],
+      "observed": [
+        0,
+        1,
+        0
+      ],
+      "passed": true,
+      "check": "dis_low"
+    },
+    {
+      "expected": [
+        0,
+        0,
+        1
+      ],
+      "observed": [
+        0,
+        0,
+        1
+      ],
+      "passed": true,
+      "check": "dis_high"
+    },
+    {
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "observed": [
+        0,
+        0,
+        0
+      ],
+      "passed": true,
+      "check": "left_dir_before_train"
+    },
+    {
+      "expected": [
+        1,
+        0,
+        0
+      ],
+      "observed": [
+        1,
+        0,
+        0
+      ],
+      "passed": true,
+      "check": "left_dir_before_train"
+    },
+    {
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "observed": [
+        0,
+        0,
+        0
+      ],
+      "passed": true,
+      "check": "right_dir_before_train"
+    },
+    {
+      "expected": [
+        0,
+        1,
+        0
+      ],
+      "observed": [
+        0,
+        1,
+        0
+      ],
+      "passed": true,
+      "check": "right_dir_before_train"
+    },
+    {
+      "expected": [
+        0,
+        0,
+        1
+      ],
+      "observed": [
+        0,
+        0,
+        1
+      ],
+      "passed": true,
+      "check": "final_disabled"
+    }
+  ],
+  "pulses_per_train": 1600,
+  "step_path_checks": [
+    {
+      "high_left_right": [
+        1,
+        0
+      ],
+      "passed": true,
+      "side": "left",
+      "low_left_right": [
+        0,
+        0
+      ]
+    },
+    {
+      "high_left_right": [
+        0,
+        1
+      ],
+      "passed": true,
+      "side": "right",
+      "low_left_right": [
+        0,
+        0
+      ]
+    }
+  ]
+}

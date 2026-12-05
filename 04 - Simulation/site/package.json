@@ -1,0 +1,11 @@
+{
+  "name": "balancebot-mini-p5-simulation",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

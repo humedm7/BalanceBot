@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BalanceBot | MINI P5 simulation</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M10 5h8l3 13H7L10 5Z M5 19h18 M10 23h8"/></svg></span>
+      <span class="brand">BalanceBot <span>MINI P5</span></span>
+      <span class="header-note">Nonlinear simulation</span>
+    </div>
+  </header>
+  <main>
+    <section class="introduction">
+      <h1>BalanceBot simulator</h1>
+      <a class="notes-link" href="./model.html">Model &amp; validation</a>
+    </section>
+    <div class="layout">
+      <aside class="panel controls" aria-label="Simulation settings">
+        <h2>Live controls</h2>
+        <form id="settings">
+          <fieldset>
+            <legend>Controller</legend>
+            <label class="choice"><input type="radio" name="controller" value="PD"><span><strong>PD balance</strong></span></label>
+            <label class="choice"><input type="radio" name="controller" value="LQR" checked><span><strong>LQR position hold</strong></span></label>
+          </fieldset>
+          <fieldset class="disturbance">
+            <legend>Disturbance</legend>
+            <label class="push-strength" for="push-force">Push force <output id="force-value" for="push-force">2.5 N</output></label>
+            <input id="push-force" aria-label="Push force" type="range" min="0.5" max="6" step="0.5" value="2.5">
+            <div class="push-actions">
+              <button id="push-back" type="button" aria-label="Push back" disabled>Back</button>
+              <button id="push-forward" type="button" aria-label="Push forward" disabled>Forward</button>
+            </div>
+          </fieldset>
+          <details id="start-config" class="start-config" open>
+            <summary>Starting conditions</summary>
+            <div class="start-config-body">
+              <label class="field">Start pose
+                <select id="scenario" name="scenario">
+                  <option value="tilt">Tilt release</option>
+                  <option value="startup">Supported startup</option>
+                  <option value="floor">Floor self-right attempt</option>
+                </select>
+              </label>
+              <label class="field" id="amount-field"><span id="amount-label">Release angle</span>
+                <span class="input-row"><input type="number" required id="amount" name="amount" min="-8" max="8" step="0.5" value="2"><span id="unit">°</span></span>
+              </label>
+              <label class="field" id="side-field" hidden>Resting side
+                <select id="side"><option value="-1">Rear</option><option value="1">Front</option></select>
+              </label>
+              <label class="field" id="floor-field" hidden>Assumed floor grip
+                <select id="floor-grip" name="floor_grip" disabled>
+                  <option value=".8">Nominal · μ = 0.80</option><option value="1.15">High grip · μ = 1.15</option>
+                </select>
+              </label>
+              <label class="field">Battery mount
+                <select name="battery"><option value="low">Low · 0 mm</option><option value="mid" selected>Mid · 12 mm</option><option value="high">High · 24 mm</option></select>
+              </label>
+              <details>
+                <summary>Hardware variation</summary>
+                <label class="field">Extra fasteners and wiring
+                  <span class="input-row"><input type="number" name="extra_mass_g" min="0" max="35" step="1" value="22" required><span>g</span></span>
+                </label>
+                <label class="field">Supply before sag
+                  <span class="input-row"><input type="number" name="voltage" min="10.5" max="11.8" step="0.1" value="11" required><span>V</span></span>
+                </label>
+              </details>
+            </div>
+          </details>
+        </form>
+      </aside>
+      <div class="content">
+        <section class="panel viewer" aria-label="Robot animation">
+          <div class="panel-heading">
+            <div><h2>Robot motion</h2><p id="view-subtitle">Mid battery mount · 22 g hardware allowance</p></div>
+            <div class="view-actions">
+              <button id="orbit" type="button" aria-pressed="true">3D</button>
+              <button id="sideview" type="button" aria-pressed="false">Side</button>
+            </div>
+          </div>
+          <div class="live-bar">
+            <div class="transport" role="group" aria-label="Simulation playback">
+              <button id="play" class="primary" type="button">Play</button>
+              <button id="pause" type="button" disabled>Pause</button>
+              <button id="reset" type="button">Reset</button>
+            </div>
+            <span id="live-state" class="live-state" role="status">Ready</span>
+            <output id="time" aria-label="Simulation time">0.00 s</output>
+          </div>
+          <div id="scene">
+            <span id="phase" class="phase" hidden></span>
+            <span class="scene-hint">Drag to orbit · Scroll to zoom</span>
+          </div>
+        </section>
+        <section class="panel results" aria-label="Live telemetry">
+          <div class="panel-heading"><div><h2>Live telemetry</h2></div><button id="download" type="button" disabled>Download CSV</button></div>
+          <dl class="metrics">
+            <div><dt>Controller</dt><dd id="m-outcome">—</dd></div>
+            <div><dt>Position error</dt><dd id="m-position">—</dd></div>
+            <div><dt>Lean from trim</dt><dd id="m-lean">—</dd></div>
+            <div><dt>Motor supply</dt><dd id="m-mass">—</dd></div>
+          </dl>
+          <div class="plot-grid">
+            <div><h3>Pitch <span>°</span></h3><canvas id="pitch-plot" aria-label="Pitch over time"></canvas></div>
+            <div><h3>Position <span>cm</span></h3><canvas id="position-plot" aria-label="Axle position over time"></canvas></div>
+          </div>
+          <p class="legend"><span><i></i>Simulated motion</span><span><i></i>Onboard estimate</span><span><i></i>Reference</span></p>
+          <p class="result-note" id="result-note"></p>
+        </section>
+      </div>
+    </div>
+    <footer>Model uses the installed assembly, Rev C driver settings and nominal MPU-6050 inputs. Mounted IMU behavior, loaded torque and floor grip still require hardware verification.</footer>
+  </main>
+  <script type="application/json" id="initial-state">{{INITIAL_STATE}}</script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

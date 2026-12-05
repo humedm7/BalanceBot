@@ -1,0 +1,14 @@
+id,component,mass_g,mass_kg,status,scope
+motor_1,NEMA 17 motor assembly 1,350,0.35,reported_approx,Motor wire scope not separately measured
+motor_2,NEMA 17 motor assembly 2,350,0.35,reported_approx,Motor wire scope not separately measured
+battery,Battery with both attached leads,400,0.4,measured,Includes power and charging leads
+switch_harness,Separate switch harness,31.00601,0.03100601,measured,"Includes connector, switch, wiring"
+purple_1,Purple carrier 1,11.02755,0.01102755,measured,Excludes red driver
+purple_2,Purple carrier 2,10.88448,0.01088448,measured,Excludes red driver
+red_1,Red driver 1,2.447,0.002447,measured,Includes pins
+red_2,Red driver 2,2.57055,0.00257055,measured,Includes pins
+nano,ESP32-S3 Nano,5.45202,0.00545202,measured,Includes installed headers
+imu,HW-123 GY-521 MPU-6050 IMU,1.6,0.0016,comparable_module_estimate,"Nominal installed mass, one straight header; see IMU specs"
+wheel_1,Wheel/tire/hub/fasteners 1,27.933,0.027933,measured,Combined assembly
+wheel_2,Wheel/tire/hub/fasteners 2,28.192,0.028192,measured,Combined assembly
+subtotal,Component subtotal,1221.11261,1.22111261,calculated,Excludes chassis and extra assembly hardware

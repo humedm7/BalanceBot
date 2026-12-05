@@ -1,0 +1,58 @@
+{
+  "name": "Pololu W3D06A 90 x 10 mm black wheel (series 1435–1439)",
+  "qty": 2,
+  "strategy": "Use the official Pololu 90 mm wheel STEP.",
+  "dimensions": {
+    "diameter": {
+      "value": 90,
+      "status": "manufacturer_reference"
+    },
+    "rolling_radius": {
+      "value": 45,
+      "status": "calculated"
+    },
+    "tire_width": {
+      "value": 10,
+      "status": "manufacturer_reference"
+    },
+    "bare_wheel_diameter": {
+      "value": 86.5,
+      "status": "manufacturer_reference"
+    },
+    "max_axial_width": {
+      "value": 11.8,
+      "status": "manufacturer_reference"
+    },
+    "stock_shaft_D": {
+      "value": 3,
+      "status": "manufacturer_reference"
+    },
+    "wheel_mount_holes": {
+      "value": 6,
+      "status": "manufacturer_reference"
+    },
+    "wheel_mount_hole_diameter": {
+      "value": 3.1,
+      "status": "manufacturer_reference"
+    },
+    "wheel_mount_bolt_circle": {
+      "value": 19.1,
+      "status": "manufacturer_reference"
+    },
+    "model_mount_hole_radii": {
+      "value": [
+        6.35,
+        9.525
+      ],
+      "status": "vendor_step"
+    }
+  },
+  "notes": [
+    "The builder confirmed the split-clamp hub is screwed tight to the wheel. The tire, wheel, hub and fasteners are one rotating assembly and share the measured assembly mass.",
+    "Official STEP contains four Ø3.0988 holes at a 9.525 mm radius and two at a 6.35 mm radius. The hub CAD uses the four outer hole centers."
+  ],
+  "sources": [
+    "https://www.pololu.com/product/1435/resources",
+    "https://www.pololu.com/file/0J1708/pololu-wheel-dimensions.pdf"
+  ]
+}

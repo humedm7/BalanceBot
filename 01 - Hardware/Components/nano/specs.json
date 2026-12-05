@@ -1,0 +1,102 @@
+{
+  "name": "Waveshare ESP32-S3 Nano",
+  "qty": 1,
+  "strategy": "Rebuild the board from the Waveshare dimension image and measured installed envelope. The earlier Arduino physical STEP was compared for mechanical reference.",
+  "dimensions": {
+    "pcb_length": {
+      "value": 43.18,
+      "status": "manufacturer_reference"
+    },
+    "pcb_width": {
+      "value": 17.78,
+      "status": "manufacturer_reference"
+    },
+    "pcb_thickness": {
+      "value": 1.62,
+      "status": "measured"
+    },
+    "overall_length_USB": {
+      "value": 44.5,
+      "status": "measured"
+    },
+    "USB_length": {
+      "value": 7.37,
+      "status": "measured"
+    },
+    "PCB_plus_USB_height": {
+      "value": 4.75,
+      "status": "measured"
+    },
+    "USB_overhang": {
+      "value": 1.32,
+      "status": "calculated"
+    },
+    "header_height": {
+      "value": 2.5,
+      "status": "provisional"
+    },
+    "header_width": {
+      "value": 2.45,
+      "status": "provisional"
+    },
+    "pin_square": {
+      "value": 0.63,
+      "status": "measured"
+    },
+    "pin_exposed_below_header": {
+      "value": 5.75,
+      "status": "measured"
+    },
+    "pin_pitch": {
+      "value": 2.54,
+      "status": "manufacturer_reference"
+    },
+    "pin_rows": {
+      "value": 2,
+      "status": "manufacturer_reference"
+    },
+    "pins_per_row": {
+      "value": 15,
+      "status": "manufacturer_reference"
+    },
+    "pin_row_spacing": {
+      "value": 15.24,
+      "status": "manufacturer_reference"
+    },
+    "mount_pattern_xy": {
+      "value": [
+        40.64,
+        15.24
+      ],
+      "status": "manufacturer_reference"
+    },
+    "mount_hole_diameter": {
+      "value": 1.66,
+      "status": "manufacturer_reference"
+    },
+    "underside_projection": {
+      "value": 8.25,
+      "status": "calculated"
+    },
+    "overall_height": {
+      "value": 13,
+      "status": "calculated"
+    },
+    "pad_drill_model": {
+      "value": 1.016,
+      "status": "provisional"
+    },
+    "USB_width_model": {
+      "value": 8.94,
+      "status": "provisional"
+    }
+  },
+  "notes": [
+    "Header axis interpretation: 2.50 vertical, 2.45 transverse.",
+    "Waveshare dimensions specify four Ø1.66 mm holes on a 40.64 × 15.24 mm pattern. Confirm insulated hardware and pad clearance before using them as mounts.",
+    "PCB face black/dark; no tall male pins above component face. USB width and other component detail from matching source/approximate."
+  ],
+  "sources": [
+    "https://docs.waveshare.com/ESP32-S3-Nano"
+  ]
+}

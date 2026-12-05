@@ -1,0 +1,46 @@
+{
+  "name": "STEPPERONLINE 17HS19-2004S1 NEMA 17 stepper",
+  "qty": 2,
+  "strategy": "Installed model confirmed by builder. Retain the R14 reference geometry for CAD.",
+  "dimensions": {
+    "body_lwh": {
+      "value": [
+        48,
+        42,
+        42
+      ],
+      "status": "provisional"
+    },
+    "shaft_diameter": {
+      "value": 5,
+      "status": "measured"
+    },
+    "shaft_length": {
+      "value": 24,
+      "status": "provisional"
+    },
+    "mount_pattern_xy": {
+      "value": [
+        31,
+        31
+      ],
+      "status": "provisional"
+    },
+    "locating_boss_height": {
+      "value": 2,
+      "status": "legacy_cad"
+    },
+    "shaft_projection_from_raised_boss": {
+      "value": 22,
+      "status": "legacy_cad"
+    }
+  },
+  "notes": [
+    "Wire exit on side of rear end cap, opposite shaft; red black green blue.",
+    "Approximately 350 g each, reported by the builder and used as the installed assembly estimate. Attached wire mass and scope were not measured separately.",
+    "Both installed motor labels were confirmed by the builder."
+  ],
+  "sources": [
+    "https://www.omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-connector-17hs19-2004s1"
+  ]
+}

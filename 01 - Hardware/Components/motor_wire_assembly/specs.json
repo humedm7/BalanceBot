@@ -1,0 +1,55 @@
+{
+  "name": "Four-wire motor lead and female connector",
+  "qty": 2,
+  "strategy": "Flexible leads and custom simple connector housing.",
+  "dimensions": {
+    "total_length_motor1": {
+      "value": 1000.125,
+      "status": "measured"
+    },
+    "total_length_motor2": {
+      "value": 1003.3,
+      "status": "measured"
+    },
+    "wire_od_each": {
+      "value": 1.3,
+      "status": "approximate_user"
+    },
+    "wire_count": {
+      "value": 4,
+      "status": "measured"
+    },
+    "connector_lwh": {
+      "value": [
+        14,
+        10.3,
+        2.85
+      ],
+      "status": "measured"
+    },
+    "contact_count": {
+      "value": 4,
+      "status": "measured"
+    },
+    "contact_pitch": {
+      "value": null,
+      "status": "unverified"
+    },
+    "contact_opening_square": {
+      "value": null,
+      "status": "unverified"
+    },
+    "contact_pitch_model": {
+      "value": 2.54,
+      "status": "provisional"
+    },
+    "contact_opening_model": {
+      "value": 1.1,
+      "status": "provisional"
+    }
+  },
+  "notes": [
+    "Measured from motor exit to end of female plug: 39 3/8 and 39 1/2 inches. Four wires centered evenly in both axes. Four square mating openings centered; exact pitch/opening not measured.",
+    "No separate mass; included provisionally in motor assembly scope."
+  ]
+}

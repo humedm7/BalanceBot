@@ -1,0 +1,122 @@
+{
+  "observed": {
+    "who_am_i": 108,
+    "configured_registers": [
+      [
+        18,
+        68
+      ],
+      [
+        16,
+        80
+      ],
+      [
+        17,
+        84
+      ]
+    ],
+    "step_gpios": [
+      5,
+      7
+    ],
+    "address": 107,
+    "dis_high": true,
+    "commanded_step_pulses_per_channel": 4000,
+    "pulse_active_before_window": [
+      true,
+      true
+    ],
+    "pulse_active_after_window": [
+      true,
+      true
+    ],
+    "pulse_trains_completed": [
+      true,
+      true
+    ],
+    "windows": {
+      "dual_step": {
+        "rows": 1862,
+        "i2c_errors": 0,
+        "elapsed_us": 4500042,
+        "buffer_full": false
+      },
+      "idle_after": {
+        "rows": 1864,
+        "i2c_errors": 0,
+        "elapsed_us": 4500632,
+        "buffer_full": false
+      },
+      "idle_before": {
+        "rows": 1862,
+        "i2c_errors": 0,
+        "elapsed_us": 4500195,
+        "buffer_full": false
+      }
+    },
+    "original_registers_restored": true,
+    "nominal_step_rate_hz_per_channel": 800
+  },
+  "timing": {
+    "idle_before": {
+      "gyro": {
+        "samples": 931,
+        "observed_rate_hz": 207.04528347504805,
+        "gap_median_us": 4877.0,
+        "gap_p99_us": 4899,
+        "gap_max_us": 5063,
+        "gaps_over_two_nominal_periods": 0
+      },
+      "accel": {
+        "samples": 931,
+        "observed_rate_hz": 207.04528347504805,
+        "gap_median_us": 4877.0,
+        "gap_p99_us": 4899,
+        "gap_max_us": 5063,
+        "gaps_over_two_nominal_periods": 0
+      },
+      "i2c_errors": 0
+    },
+    "dual_step": {
+      "gyro": {
+        "samples": 931,
+        "observed_rate_hz": 207.04758821841338,
+        "gap_median_us": 4843.0,
+        "gap_p99_us": 4867,
+        "gap_max_us": 5027,
+        "gaps_over_two_nominal_periods": 0
+      },
+      "accel": {
+        "samples": 931,
+        "observed_rate_hz": 207.04758821841338,
+        "gap_median_us": 4843.0,
+        "gap_p99_us": 4867,
+        "gap_max_us": 5027,
+        "gaps_over_two_nominal_periods": 0
+      },
+      "i2c_errors": 0
+    },
+    "idle_after": {
+      "gyro": {
+        "samples": 932,
+        "observed_rate_hz": 207.04771749350834,
+        "gap_median_us": 4843,
+        "gap_p99_us": 4863,
+        "gap_max_us": 5021,
+        "gaps_over_two_nominal_periods": 0
+      },
+      "accel": {
+        "samples": 932,
+        "observed_rate_hz": 207.04771749350834,
+        "gap_median_us": 4843,
+        "gap_p99_us": 4863,
+        "gap_max_us": 5021,
+        "gaps_over_two_nominal_periods": 0
+      },
+      "i2c_errors": 0
+    }
+  },
+  "timestamp_meaning": "ESP32 observation of fresh data-ready status.",
+  "raw_sha256": "c96cb1b4f12c3d90d172aa6c81c7f4eb03c7bf1469b67902cfd2a50ba3039103",
+  "script_sha256": "7fb1603610419a1e940023ef7b55ec9a2b1c9a7232b23963d668864d69cc0781"
+}

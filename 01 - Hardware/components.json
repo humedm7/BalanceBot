@@ -1,0 +1,37 @@
+{
+  "revision": "2026-11-24 handoff with HW-123 IMU update",
+  "units": {
+    "length": "mm",
+    "mass": "g"
+  },
+  "status_legend": {
+    "measured": "user caliper or scale measurement as reported",
+    "approximate_user": "user approximate measurement",
+    "accepted_nominal": "accepted nominal modeling choice",
+    "manufacturer_reference": "manufacturer reference; inspect exact asset",
+    "estimated_from_photo": "photo estimate",
+    "calculated": "derived; check assumptions",
+    "unverified": "not measured/confirmed",
+    "provisional": "provisional interpretation or model-dependent",
+    "vendor_step": "dimension extracted from original manufacturer STEP",
+    "legacy_cad": "dimension extracted from released reference CAD, pending physical confirmation",
+    "supplied_step": "dimension from the supplied component STEP",
+    "nominal_header": "assumed standard pin-header dimension",
+    "comparable_module_estimate": "mass from a comparable module, pending measurement"
+  },
+  "components": {
+    "nano": "Components/nano/specs.json",
+    "imu": "Components/imu/specs.json",
+    "purple_carrier": "Components/purple_carrier/specs.json",
+    "red_driver": "Components/red_driver/specs.json",
+    "battery": "Components/battery/specs.json",
+    "battery_power_lead": "Components/battery_power_lead/specs.json",
+    "battery_charge_lead": "Components/battery_charge_lead/specs.json",
+    "switch_harness": "Components/switch_harness/specs.json",
+    "motor": "Components/motor/specs.json",
+    "motor_wire_assembly": "Components/motor_wire_assembly/specs.json",
+    "wheel": "Components/wheel/specs.json",
+    "wheel_hub": "Components/wheel_hub/specs.json",
+    "motor_wheel_mate": "Interfaces/motor-wheel-mate.json"
+  }
+}

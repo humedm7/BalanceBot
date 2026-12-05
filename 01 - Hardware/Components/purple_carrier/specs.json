@@ -1,0 +1,60 @@
+{
+  "name": "BYU PSC MP6500 Carrier V2.5",
+  "qty": 2,
+  "strategy": "Custom parametric CAD from measurements and photos. Red module separate official model.",
+  "dimensions": {
+    "pcb_xy": {
+      "value": [
+        40.62,
+        40.62
+      ],
+      "status": "measured"
+    },
+    "pcb_thickness": {
+      "value": 1.62,
+      "status": "measured"
+    },
+    "assembled_height_from_pcb_bottom": {
+      "value": 14.45,
+      "status": "provisional"
+    },
+    "mount_pattern_xy": {
+      "value": [
+        35.5,
+        35.5
+      ],
+      "status": "accepted_nominal"
+    },
+    "mount_hole_diameter_measured": {
+      "value": 3.15,
+      "status": "measured"
+    },
+    "mount_hole_diameter_CAD": {
+      "value": 3.2,
+      "status": "accepted_nominal"
+    },
+    "mount_hole_edge_offset": {
+      "value": 2.56,
+      "status": "calculated"
+    },
+    "underside_solder_projection": {
+      "value": 1.5,
+      "status": "approximate_user"
+    },
+    "suggested_standoff": {
+      "value": 3,
+      "status": "accepted_nominal"
+    },
+    "envelope_height_with_solder": {
+      "value": 15.95,
+      "status": "calculated"
+    }
+  },
+  "notes": [
+    "14.45 assumed measured from underside of PCB to top of red module/solder, not including underside pin protrusion; verify if needed.",
+    "Four corner holes; two DIP switch blocks on right, motor header top, control header bottom, 2-position screw terminal bottom right. Red driver raised on socket headers on left. Small shapes/photo locations approximate. Keep connections and cooling accessible."
+  ],
+  "sources": [
+    "https://psc.byu.edu/pololu-mp65-motor-driver"
+  ]
+}

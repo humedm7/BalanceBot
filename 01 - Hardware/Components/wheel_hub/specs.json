@@ -1,0 +1,75 @@
+{
+  "name": "Custom printed plastic split-clamp hub",
+  "qty": 2,
+  "strategy": "Custom parametric CAD from photos. Split slit and transverse clamp screw.",
+  "dimensions": {
+    "flange_xy": {
+      "value": [
+        20,
+        20
+      ],
+      "status": "approximate_user"
+    },
+    "flange_thickness": {
+      "value": 6.84,
+      "status": "measured"
+    },
+    "raised_collar_diameter": {
+      "value": 12.39,
+      "status": "measured"
+    },
+    "overall_axial_thickness": {
+      "value": 9.34,
+      "status": "measured"
+    },
+    "shaft_insertion_depth": {
+      "value": 9.34,
+      "status": "measured"
+    },
+    "collar_height": {
+      "value": 2.5,
+      "status": "calculated"
+    },
+    "shaft_bore": {
+      "value": 5,
+      "status": "measured"
+    },
+    "mount_hole_diameter": {
+      "value": 2.82,
+      "status": "approximate_user"
+    },
+    "mount_hole_centers_xy": {
+      "value": [
+        [-4.7625, -8.248892],
+        [-4.7625, 8.248892],
+        [4.7625, -8.248892],
+        [4.7625, 8.248892]
+      ],
+      "status": "vendor_step"
+    },
+    "clamp_extension_in_plane": {
+      "value": 9,
+      "status": "approximate_user"
+    },
+    "clamp_extension_width": {
+      "value": 7.4,
+      "status": "estimated_from_photo"
+    },
+    "overall_planar_length": {
+      "value": 29,
+      "status": "calculated"
+    },
+    "slit_width_model": {
+      "value": 0.7,
+      "status": "estimated_from_photo"
+    },
+    "clamp_screw_diameter_model": {
+      "value": 2.5,
+      "status": "estimated_from_photo"
+    }
+  },
+  "notes": [
+    "Approximate extension width, slit width, corner radii and fastener detail from photos; noncritical shape. Do not add 9 mm extension to axial thickness.",
+    "The builder confirmed the hub is screwed tight to the wheel. CAD uses the four outer Pololu STEP hole centers as an assembly representation. The modeled hub hole diameter is an approximate hardware measurement. Hub mass is included in the wheel assembly."
+  ]
+}

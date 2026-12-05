@@ -1,0 +1,82 @@
+[
+  {
+    "controller": "PD",
+    "mu": 0.8,
+    "outcome": "no capture",
+    "closest_deg": 86.48127725006789,
+    "handoff_s": null,
+    "end_s": 6.0,
+    "phase_losses": 0,
+    "min_voltage_v": 10.697109510391625
+  },
+  {
+    "controller": "PD",
+    "mu": 1.1,
+    "outcome": "no capture",
+    "closest_deg": 71.07568194179754,
+    "handoff_s": null,
+    "end_s": 6.0,
+    "phase_losses": 72,
+    "min_voltage_v": 10.581121488063879
+  },
+  {
+    "controller": "PD",
+    "mu": 1.15,
+    "outcome": "travel limit",
+    "closest_deg": 0.009316962943879592,
+    "handoff_s": 1.325,
+    "end_s": 3.465,
+    "phase_losses": 0,
+    "min_voltage_v": 10.569464619570002
+  },
+  {
+    "controller": "PD",
+    "mu": 1.2,
+    "outcome": "no capture",
+    "closest_deg": 67.34183931906482,
+    "handoff_s": null,
+    "end_s": 6.0,
+    "phase_losses": 94,
+    "min_voltage_v": 10.59306400605286
+  },
+  {
+    "controller": "LQR",
+    "mu": 0.8,
+    "outcome": "no capture",
+    "closest_deg": 86.48127725006789,
+    "handoff_s": null,
+    "end_s": 6.0,
+    "phase_losses": 0,
+    "min_voltage_v": 10.697109510391625
+  },
+  {
+    "controller": "LQR",
+    "mu": 1.1,
+    "outcome": "no capture",
+    "closest_deg": 71.07568194179754,
+    "handoff_s": null,
+    "end_s": 6.0,
+    "phase_losses": 72,
+    "min_voltage_v": 10.581121488063879
+  },
+  {
+    "controller": "LQR",
+    "mu": 1.15,
+    "outcome": "captured but unsettled",
+    "closest_deg": 0.009316962943879592,
+    "handoff_s": 1.325,
+    "end_s": 6.0,
+    "phase_losses": 2946,
+    "min_voltage_v": 10.569464619570002
+  },
+  {
+    "controller": "LQR",
+    "mu": 1.2,
+    "outcome": "no capture",
+    "closest_deg": 67.34183931906482,
+    "handoff_s": null,
+    "end_s": 6.0,
+    "phase_losses": 94,
+    "min_voltage_v": 10.59306400605286
+  }
+]

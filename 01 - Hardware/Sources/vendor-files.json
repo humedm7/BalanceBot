@@ -1,0 +1,127 @@
+[
+  {
+    "path": "Components/nano/References/ESP32-S3-Nano-Schematic.pdf",
+    "source": "https://files.waveshare.com/wiki/ESP32-S3-Nano/ESP32-S3-Nano-Schematic.pdf",
+    "sha256": "2da93c3246913781aa454845dc89b8a134e66a4f23e8addaa5b89d5e5b6e7a1c"
+  },
+  {
+    "path": "Components/nano/Images/waveshare-dimensions.webp",
+    "source": "https://docs.waveshare.com/assets/images/ESP32-S3-Nano-details-size-d435914d61a0d43a84a1c96664de73b1.webp",
+    "sha256": "227d02f7b6bc79d790292b9a3edaf82393ea85ef1e8d91b051edf135160d8f7e"
+  },
+  {
+    "path": "Components/nano/Images/waveshare-pinout.webp",
+    "source": "https://docs.waveshare.com/assets/images/ESP32-S3-Nano-details-inter-1-c806cf5e83bb5f6f6f71fc5bad2239c7.webp",
+    "sha256": "c33bb3f3f5ccb9c26f3979d3d9e80e1a0e6e840ed0f509233b46c20d48a005db"
+  },
+  {
+    "path": "Components/nano/Images/waveshare-components.webp",
+    "source": "https://docs.waveshare.com/assets/images/ESP32-S3-Nano-details-intro-2e86b6913463cf25410933bbf4a9db9a.webp",
+    "sha256": "3515ee9905456af85b5e95de474d0a28c94b425034acd1ddb5eddddcf52d6da2"
+  },
+  {
+    "path": "Components/imu/References/GY-521_MPU6050 Accelerometer.step",
+    "source": "User-supplied GY-521 STEP",
+    "sha256": "48872789ce8b8dc8b6a19dc9f3530cea80532341e92a343ec4f5401e8de144d4"
+  },
+  {
+    "source": "https://www.szhwmake.com/prod_view.aspx?FId=t3%3A95%3A3&Id=322&TypeId=95",
+    "status": "link_only",
+    "title": "Hongwei HW-123 module"
+  },
+  {
+    "source": "https://product.tdk.com/en/search/sensor/mortion-inertial/imu/info?part_no=MPU-6050",
+    "status": "link_only",
+    "title": "TDK InvenSense MPU-6050 specifications"
+  },
+  {
+    "source": "https://dfimg.dfrobot.com/enshop/image/data/SEN0142/RM-MPU-6000A.pdf",
+    "status": "link_only",
+    "title": "InvenSense MPU-6000/6050 register map"
+  },
+  {
+    "path": "Components/red_driver/References/MP6500.pdf",
+    "source": "https://www.pololu.com/file/0J1447/MP6500.pdf",
+    "sha256": "410d59766db69837f533deffa7b1b188db0c8711dd2910bf2728eaba34b78e23"
+  },
+  {
+    "path": "Components/red_driver/References/carrier-schematic.pdf",
+    "source": "https://www.pololu.com/file/0J1806/MP6500-stepper-motor-driver-carrier-schematic.pdf",
+    "sha256": "2530fc7f9e19d270a7e371307b0668d5f13bd5f78114c815c5063bd443ca8cb0"
+  },
+  {
+    "path": "Components/red_driver/References/carrier-dimensions.pdf",
+    "source": "https://www.pololu.com/file/0J1444/mp6500-stepper-motor-driver-carrier-dimensions.pdf",
+    "sha256": "dfeaa7901cee6f3ad5bd0a722982355db833402e735b0da6a32e1e9842c00527"
+  },
+  {
+    "path": "Components/red_driver/References/carrier-drill.dxf",
+    "source": "https://www.pololu.com/file/0J1443/md33a-drill.dxf",
+    "sha256": "79b8d34da754a436e097238ff359a5192dad24a2b1bf06cfe0cce6d8be5ff12c"
+  },
+  {
+    "path": "Components/red_driver/References/AN120.pdf",
+    "source": "https://www.pololu.com/file/0J1448/AN120_Understanding_MP6500.pdf",
+    "sha256": "1433caffe3f66bc86d1acc579d72e1151f0183f54cc7be08e1be8746b8d49b47"
+  },
+  {
+    "path": "Components/wheel/References/pololu-wheel-dimensions.pdf",
+    "source": "https://www.pololu.com/file/0J1708/pololu-wheel-dimensions.pdf",
+    "sha256": "08eb3e501bdc41329dc299361dba27a9835f1fb9dbdd0f806ba637fcecc7f9cd"
+  },
+  {
+    "path": "Components/battery/References/BLF-1203AB-user-manual.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0219/0154/files/BLF-1203AB_User_Manual_rev_04_23_2019.pdf?208=",
+    "sha256": "7f12d1c9e909c66c8b1bafadb4b21976c7be3abdf7f661f8e641ca06fbf5386c"
+  },
+  {
+    "path": "Components/battery/References/BLF-1203AB-UN38.3.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0219/0154/files/UN383_BLF-1203AB.pdf?v=1771621762",
+    "sha256": "938a271031a52d7493f7a8a776ad03b289e0e31a6030a9eb61a005565735730a"
+  },
+  {
+    "path": "Components/battery/References/Bioenno-LiFePO4-SDS.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0219/0154/files/Material_Safety_Data_Sheet_-_Bioenno_Power_Lithium_Iron_Phosphate_Battery_JAN_2018_b133f517-a962-4f8d-a12e-1913c5bde0cb.pdf?v=1641353734",
+    "sha256": "53d0b5005e39945a04367219c1ec0281e54e63fdc2d981e0ceaf32583fdb1653"
+  },
+  {
+    "source": "https://files.omc-stepperonline.com/17HS19-2004S1_Full_Datasheet.pdf",
+    "status": "link_only",
+    "title": "StepperOnline 17HS19-2004S1 datasheet"
+  },
+  {
+    "path": "Components/red_driver/CAD/mp6500-digital.step",
+    "source": "https://www.pololu.com/file/0J1446/mp6500-stepper-motor-driver-carrier-digital-current-control.step",
+    "sha256": "f6ce30ef2adb3354638598374abff559a8e8bd7753684c3af7737b22151c13be"
+  },
+  {
+    "path": "Components/wheel/CAD/pololu-wheel-90x10mm-black.step",
+    "source": "https://www.pololu.com/file/0J1295/pololu-wheel-90%C3%9710mm.zip",
+    "sha256": "3eea8a6882c921e84b51364654b52c67191612af965955b0d1b578b6815ab9ab"
+  },
+  {
+    "path": "Components/wheel/Images/pololu-product.jpg",
+    "source": "https://a.pololu-files.com/picture/0J10435.1200x627.jpg?e93dca5e440cbebdda90f3ac3f82973d",
+    "sha256": "604a926aed4802f068a52bf73516143fffd48c648a2fc60b010c024e5c4ac89e"
+  },
+  {
+    "path": "Components/red_driver/Images/pololu-product.jpg",
+    "source": "https://a.pololu-files.com/picture/0J8406.1200x627.jpg?eccef50725bcda10060d6d83e31bd484",
+    "sha256": "06a6365e1aeb1ad1b69edbfb96652110fcc4acc825454fb78c7c9185472192ec"
+  },
+  {
+    "path": "Components/purple_carrier/References/BYU-PSC-MP6500.pdf",
+    "source": "https://psc.byu.edu/pololu-mp65-motor-driver",
+    "sha256": "9c6f3646649f0b4445720566df027c1a5917bb7bd1e6d812d20e7fb1b85afe09"
+  },
+  {
+    "path": "Components/motor/References/17HS19-2004S1_Full_Datasheet.pdf",
+    "source": "https://files.omc-stepperonline.com/17HS19-2004S1_Full_Datasheet.pdf",
+    "sha256": "c827765354d9541732e789328d85f9b1f5ff5ad189d219591d78ba92390dba3a"
+  },
+  {
+    "path": "Components/motor/References/17HS19-2004S1_Torque_Curve.pdf",
+    "source": "https://www.omc-stepperonline.com/download/17HS19-2004S1_Torque_Curve.pdf",
+    "sha256": "f0d7c437280c3adcb9e362a3bb7d74e21931c5f0339872015e3e109689c23bba"
+  }
+]

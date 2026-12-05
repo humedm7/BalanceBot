@@ -1,0 +1,69 @@
+{
+  "name": "Battery attached power lead, Anderson Powerpole (exact series unverified)",
+  "qty": 1,
+  "strategy": "Custom housing; flexible paired wires.",
+  "dimensions": {
+    "total_length": {
+      "value": 114.3,
+      "status": "measured"
+    },
+    "plug_protrusion": {
+      "value": 10.95,
+      "status": "measured"
+    },
+    "plug_width": {
+      "value": 15.6,
+      "status": "measured"
+    },
+    "plug_thickness_range": {
+      "value": [
+        6.7,
+        6.74
+      ],
+      "status": "measured"
+    },
+    "sleeve_length": {
+      "value": 37.24,
+      "status": "measured"
+    },
+    "sleeve_max_width": {
+      "value": 18.63,
+      "status": "measured"
+    },
+    "sleeve_max_thickness": {
+      "value": 10.73,
+      "status": "measured"
+    },
+    "rect_section_length": {
+      "value": 13.81,
+      "status": "measured"
+    },
+    "taper_length": {
+      "value": 6,
+      "status": "approximate_user"
+    },
+    "narrow_width": {
+      "value": 9.46,
+      "status": "measured"
+    },
+    "remaining_section_length": {
+      "value": 17.43,
+      "status": "calculated"
+    },
+    "wire_od_each": {
+      "value": 2.6,
+      "status": "measured"
+    },
+    "wire_count": {
+      "value": 2,
+      "status": "measured"
+    },
+    "free_wire_length": {
+      "value": 66.11,
+      "status": "calculated"
+    }
+  },
+  "notes": [
+    "Free wire length assumes total from battery face to plug tip. Mass included in battery."
+  ]
+}

@@ -1,0 +1,12 @@
+:root {
+  color-scheme: dark;
+  --paper: #0c1319; --panel: #14212a; --ink: #eff5f5; --muted: #a1b5bf;
+  --line: #273b45; --blue: #87bfeb; --cyan: #76ead0; --night: #101a21;
+  --focus: #76ead0;
+}
+body.dashboard-embedded .header, body.dashboard-embedded .introduction h1 { display: none; }
+body.dashboard-embedded main { max-width: none; padding: 0 2px 18px; }
+body.dashboard-embedded .introduction { justify-content: flex-end; }
+body.dashboard-embedded :is(button, input, select) { background-color: #172731; color: #eff5f5; }
+body.dashboard-embedded button:not(:disabled):hover { background-color: #23404a; }
+body.dashboard-embedded .panel { background-color: var(--panel); }

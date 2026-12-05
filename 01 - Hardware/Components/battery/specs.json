@@ -1,0 +1,31 @@
+{
+  "name": "Bioenno Power 12 V 3 Ah LiFePO4, label BLF-1203AB",
+  "qty": 1,
+  "strategy": "Custom measured body envelope and separate flexible lead geometry.",
+  "dimensions": {
+    "body_lwh": {
+      "value": [
+        107.55,
+        76.02,
+        28.01
+      ],
+      "status": "measured"
+    },
+    "exit_from_one_long_side": {
+      "value": 8,
+      "status": "accepted_nominal"
+    },
+    "exit_height_from_bottom": {
+      "value": 14.005,
+      "status": "calculated"
+    }
+  },
+  "notes": [
+    "Both leads exit short end face near corner, centered through thickness; user accepted this interpretation. Opening size noncritical. Select side to match photo/assembly, not arbitrary left/right.",
+    "400 g includes attached power and charging leads; do not assign duplicate mass.",
+    "The local battery/lead study uses an illustrative ±2.6 mm lateral exit spread and ±12° splay around the accepted exit datum."
+  ],
+  "sources": [
+    "https://www.bioennopower.com/products/12v-3ah-lifepo4-battery-pvc"
+  ]
+}

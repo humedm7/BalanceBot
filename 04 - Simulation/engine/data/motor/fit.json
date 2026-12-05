@@ -1,0 +1,99 @@
+{
+  "parameters": {
+    "voltage_utilization": 1.2677624888958248,
+    "dynamic_factor": 0.7254659290970866,
+    "speed_loss": 0.2765706806885208,
+    "resonance_dip": 0.2978170220503141
+  },
+  "fit_rmse_nm": 0.002136664324833612,
+  "heldout_rmse_nm": 0.020492586541209813,
+  "jacobian_singular_values": [
+    1.3946629009873812,
+    0.5325977243797266,
+    0.40181940926849524,
+    0.10622666611685587
+  ],
+  "points": [
+    {
+      "pulses_per_s": "400",
+      "rpm": "60",
+      "torque_nm": "0.30",
+      "sigma_nm": "0.005",
+      "split": "fit",
+      "predicted_nm": 0.300021
+    },
+    {
+      "pulses_per_s": "600",
+      "rpm": "90",
+      "torque_nm": "0.43",
+      "sigma_nm": "0.005",
+      "split": "fit",
+      "predicted_nm": 0.425709
+    },
+    {
+      "pulses_per_s": "800",
+      "rpm": "120",
+      "torque_nm": "0.43",
+      "sigma_nm": "0.005",
+      "split": "heldout",
+      "predicted_nm": 0.425016
+    },
+    {
+      "pulses_per_s": "1000",
+      "rpm": "150",
+      "torque_nm": "0.42",
+      "sigma_nm": "0.005",
+      "split": "fit",
+      "predicted_nm": 0.423342
+    },
+    {
+      "pulses_per_s": "1200",
+      "rpm": "180",
+      "torque_nm": "0.42",
+      "sigma_nm": "0.005",
+      "split": "fit",
+      "predicted_nm": 0.421313
+    },
+    {
+      "pulses_per_s": "2000",
+      "rpm": "300",
+      "torque_nm": "0.42",
+      "sigma_nm": "0.005",
+      "split": "heldout",
+      "predicted_nm": 0.409887
+    },
+    {
+      "pulses_per_s": "2500",
+      "rpm": "375",
+      "torque_nm": "0.40",
+      "sigma_nm": "0.005",
+      "split": "fit",
+      "predicted_nm": 0.400344
+    },
+    {
+      "pulses_per_s": "3000",
+      "rpm": "450",
+      "torque_nm": "0.39",
+      "sigma_nm": "0.005",
+      "split": "fit",
+      "predicted_nm": 0.389267
+    },
+    {
+      "pulses_per_s": "4000",
+      "rpm": "600",
+      "torque_nm": "0.33",
+      "sigma_nm": "0.005",
+      "split": "heldout",
+      "predicted_nm": 0.363656
+    },
+    {
+      "pulses_per_s": "5000",
+      "rpm": "750",
+      "torque_nm": "0.23",
+      "sigma_nm": "0.005",
+      "split": "fit",
+      "predicted_nm": 0.23
+    }
+  ],
+  "uncertainty": "Scenario envelope varies phase inductance \u00b120% and fitted moving torque factor \u00b112%. It is a sensitivity band."
+}

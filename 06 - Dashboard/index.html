@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Live monitor | BalanceBot Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-usb" viewBox="0 0 24 24"><path d="M12 4v16m-3-13 3-3 3 3M8 16l-4-4v-2m8 8 6-6V9"/><rect x="16.5" y="5.5" width="3" height="3" rx=".5"/><circle cx="4" cy="8" r="1.5"/><circle cx="12" cy="21" r="1.5"/></symbol>
+    <symbol id="i-tilt" viewBox="0 0 24 24"><path d="M4 19h16L6 5l-2 14zm1-5a5 5 0 0 1 5 5"/></symbol>
+    <symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 14.8V5a3 3 0 1 1 6 0v9.8a5 5 0 1 1-6 0zM12 9v9"/><circle cx="12" cy="18" r="1"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3m-9-5v4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 16v4h14v-4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5m-5 5 5-5 5 5M5 16v4h14v-4"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8a8 8 0 1 0 0 8m0-12v5h-5"/></symbol>
+    <symbol id="i-sim" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-5 3 2 4-6"/></symbol>
+    <symbol id="i-remote" viewBox="0 0 24 24"><path d="M12 11v5m-4 0h8v4H8z"/><circle cx="12" cy="8" r="3"/></symbol>
+  </svg>
+  <aside class="sidebar">
+    <a class="brand" href="#live">BalanceBot <span>Dashboard</span></a>
+    <nav aria-label="Dashboard">
+      <a href="#live" class="nav-link active" id="nav-live" aria-current="page" aria-label="Live monitor"><svg class="icon"><use href="#i-wave"/></svg> Live monitor</a>
+      <a href="#runs" class="nav-link" id="nav-runs" aria-label="Run library"><svg class="icon"><use href="#i-folder"/></svg> Run library <span id="nav-count" class="nav-count">0</span></a>
+      <a href="#simulator" class="nav-link" id="nav-simulator" aria-label="Simulator"><svg class="icon"><use href="#i-sim"/></svg> Simulator</a>
+      <a href="#remote" class="nav-link" id="nav-remote" aria-label="Remote control"><svg class="icon"><use href="#i-remote"/></svg> Remote control</a>
+    </nav>
+    <div class="device-card">
+      <span class="device-icon"><svg class="icon"><use href="#i-cpu"/></svg></span>
+      <div><strong>ESP32-S3 Nano</strong><span id="device-status">Waiting for USB</span></div>
+      <span id="device-dot" class="device-dot" aria-hidden="true"></span>
+    </div>
+    <div class="sidebar-foot"><span>MINI P5</span><span>MID MOUNT</span></div>
+  </aside>
+
+  <main>
+    <header class="page-header">
+      <div class="page-title">
+        <h1 id="heading">Live monitor</h1>
+        <p id="subtitle" hidden></p>
+      </div>
+      <div class="header-actions">
+        <span id="source" class="pill demo"><i></i>Demo data</span>
+        <button id="connect" class="button primary"><svg class="icon"><use href="#i-usb"/></svg><span>Connect USB</span></button>
+      </div>
+    </header>
+    <section id="tool-view" hidden>
+      <iframe id="tools-remote" title="BalanceBot remote control" hidden></iframe>
+      <iframe id="tools-simulator" title="BalanceBot simulator" hidden></iframe>
+    </section>
+
+    <section id="telemetry" aria-label="Telemetry overview">
+      <div id="replay-bar" class="panel replay-bar" hidden>
+        <button id="play-replay" class="icon-button" aria-label="Play replay"><svg class="icon"><use href="#i-play"/></svg></button>
+        <div class="replay-track"><div><strong>Playback</strong><span id="replay-time">0.0 s</span></div><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Replay position"></div>
+        <a id="download" class="button secondary" download><svg class="icon"><use href="#i-down"/></svg><span>CSV</span></a>
+      </div>
+
+      <div class="metrics">
+        <article class="panel metric"><div class="metric-head"><span class="metric-icon mint"><svg class="icon"><use href="#i-tilt"/></svg></span><span>Pitch</span></div><div class="metric-number"><strong id="pitch">—</strong><span>°</span></div><div class="metric-bottom"><span id="pitch-note">Relative to upright</span><canvas id="spark-pitch" aria-hidden="true"></canvas></div></article>
+        <article class="panel metric"><div class="metric-head"><span class="metric-icon blue"><svg class="icon"><use href="#i-wave"/></svg></span><span>Pitch rate</span></div><div class="metric-number"><strong id="rate">—</strong><span>°/s</span></div><div class="metric-bottom"><span>Filtered rotation</span><canvas id="spark-rate" aria-hidden="true"></canvas></div></article>
+        <article class="panel metric"><div class="metric-head"><span class="metric-icon amber"><svg class="icon"><use href="#i-temp"/></svg></span><span>IMU temperature</span></div><div class="metric-number"><strong id="temperature">—</strong><span>°C</span></div><div class="metric-bottom"><span id="chip-note">ESP32 die · —</span><canvas id="spark-temperature" aria-hidden="true"></canvas></div></article>
+        <article class="panel metric"><div class="metric-head"><span class="metric-icon blue"><svg class="icon"><use href="#i-cpu"/></svg></span><span>Controller</span></div><div class="metric-number mode"><strong id="mode">—</strong></div><div class="metric-bottom"><span id="driver-note">Drivers · —</span><div id="mode-indicator" class="status-led" aria-hidden="true"><i></i><i></i><i></i></div></div></article>
+      </div>
+
+      <div class="chart-grid">
+        <article class="panel plot-panel">
+          <div class="panel-heading">
+            <div><h2>Signal traces</h2><p id="chart-sub">Estimated angle and rotation</p></div>
+            <div class="chart-actions">
+              <label class="select-label"><span class="sr-only">Chart time range</span><select id="window"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></label>
+              <button id="pause-live" class="icon-button" aria-label="Pause chart" title="Pause chart"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <button id="export-live" class="icon-button" aria-label="Download live samples" title="Download live samples" hidden><svg class="icon"><use href="#i-down"/></svg></button>
+            </div>
+          </div>
+          <div class="chart-toolbar">
+            <div class="segment" aria-label="Signal channel">
+              <button class="selected" data-channel="pitch" aria-pressed="true">Attitude</button>
+              <button data-channel="accel" aria-pressed="false">Accel</button>
+              <button data-channel="gyro" aria-pressed="false">Gyro</button>
+              <button data-channel="temp" aria-pressed="false">Temp</button>
+              <button data-channel="drive" aria-pressed="false">Drive</button>
+            </div>
+            <div id="legend" class="legend"></div>
+          </div>
+          <div class="plot-frame" id="plot-frame">
+            <canvas id="plot" aria-label="Signal time series. Use left and right arrow keys to inspect samples." tabindex="0"></canvas>
+            <div id="plot-tooltip" class="plot-tooltip" hidden></div>
+          </div>
+        </article>
+
+        <article class="panel attitude-panel">
+          <div class="panel-heading"><div><h2>Attitude</h2><p>Side view · pitch axis</p></div><span class="view-mark" title="Side view"><svg class="icon"><use href="#i-tilt"/></svg></span></div>
+          <div class="gauge-frame"><canvas id="gauge" aria-label="Chassis pitch indicator"></canvas></div>
+          <div class="gauge-value"><strong id="gauge-value">—</strong><span>°</span></div>
+          <p class="gauge-state" id="gauge-state">Pitch about the wheel axle</p>
+          <button id="zero-pitch" class="button secondary" hidden>Set upright zero</button>
+          <div class="gauge-stats"><div><span>TRIM TARGET</span><strong id="trim">—</strong></div><div><span>GYRO SAMPLE AGE</span><strong id="age">—</strong></div></div>
+        </article>
+      </div>
+
+      <section class="panel actuators" aria-labelledby="actuators-title">
+        <div class="panel-heading"><div><h2 id="actuators-title">Actuators</h2><p>Wheel rotation and speed inferred from STEP output</p></div>
+          <span id="drive-state" class="pill"><i></i><span>No STEP data</span></span>
+        </div>
+        <div class="drive-grid">
+          <article class="wheel wheel-left">
+            <canvas id="wheel-left" aria-hidden="true"></canvas>
+            <div class="wheel-data"><h3>Left wheel</h3><div class="wheel-reading"><strong id="left-rpm">—</strong><span>rpm</span></div>
+              <p id="left-direction">No STEP data</p><div class="wheel-pulse"><span id="left">—</span><span id="left-pin">DIR —</span></div></div>
+          </article>
+          <article class="wheel wheel-right">
+            <canvas id="wheel-right" aria-hidden="true"></canvas>
+            <div class="wheel-data"><h3>Right wheel</h3><div class="wheel-reading"><strong id="right-rpm">—</strong><span>rpm</span></div>
+              <p id="right-direction">No STEP data</p><div class="wheel-pulse"><span id="right">—</span><span id="right-pin">DIR —</span></div></div>
+          </article>
+          <div class="drive-context">
+            <div><span>AXLE ESTIMATE</span><strong id="position">—</strong></div><div><span>FRAME GAP</span><strong id="gap">—</strong></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel library" id="library" aria-label="Saved runs">
+      <div class="panel-heading"><div><h2 id="library-heading">Recent runs</h2><p id="queue-label">USB sync starts when the Nano is idle.</p><p id="cloud-label" hidden></p></div>
+        <div class="library-actions">
+          <button id="import" class="button secondary" hidden><svg class="icon"><use href="#i-upload"/></svg> Import CSV</button>
+          <button id="bundle-import" class="button secondary" hidden>Import Site runs</button>
+          <button id="bundle-export" class="button secondary" hidden>Export runs for Mac</button>
+          <input id="bundle-file" class="sr-only" type="file" accept=".bbruns,application/json" tabindex="-1">
+          <input id="import-file" class="sr-only" type="file" accept=".csv,text/csv" tabindex="-1">
+          <button id="sync" class="icon-button" title="Sync saved runs" aria-label="Sync saved runs"><svg class="icon"><use href="#i-refresh"/></svg></button>
+          <a id="view-library" href="#runs" class="button secondary">View library <svg class="icon"><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+      <div class="transfer" id="transfer" hidden><span id="transfer-text">Transferring</span><progress id="transfer-progress" max="100" value="0"></progress></div>
+      <div class="table-wrap"><table><thead><tr><th>Run</th><th>Duration</th><th>Recorded</th><th>Stop reason</th><th aria-label="Replay"></th></tr></thead><tbody id="runs"></tbody></table></div>
+    </section>
+
+    <section class="panel activity" id="activity" aria-label="USB events" hidden>
+      <div class="panel-heading"><h2>Board events</h2></div><ul id="events"></ul>
+    </section>
+  </main>
+
+  <dialog id="connection">
+    <div class="dialog-head"><div><h2>USB connection</h2><p id="connection-detail">Select the Nano or wait for it to appear.</p></div><button id="close-dialog" class="icon-button" aria-label="Close USB connection"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <label for="ports">Serial device</label><select id="ports"></select>
+    <div id="micro-notice" class="notice" hidden><strong>MicroPython IMU monitor</strong><p>Keep the motor battery off. The monitor runs from RAM and holds the drivers disabled.</p><button id="micro" class="button secondary">Start IMU monitor</button></div>
+    <div class="dialog-actions"><button id="disconnect" class="button secondary">Disconnect</button><button id="attach" class="button primary">Connect USB</button><button id="attach-ble" class="button secondary">Connect Bluetooth</button></div>
+    <div class="dialog-actions"><button id="ble-pin" class="button secondary">Show pairing PIN</button><button id="save-reset" class="button secondary">Save and restart</button></div>
+    <p id="pairing-pin" hidden></p>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

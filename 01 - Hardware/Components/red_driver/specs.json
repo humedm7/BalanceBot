@@ -1,0 +1,43 @@
+{
+  "name": "Pololu MP6500 red carrier MD33B / 0J11019",
+  "qty": 2,
+  "strategy": "Use original Pololu digital-current-control STEP, which already includes both eight-pin header rows.",
+  "dimensions": {
+    "pcb_xy": {
+      "value": [
+        20.32,
+        15.24
+      ],
+      "status": "manufacturer_reference"
+    },
+    "pcb_thickness": {
+      "value": 1.57,
+      "status": "manufacturer_reference"
+    },
+    "pin_pitch": {
+      "value": 2.54,
+      "status": "manufacturer_reference"
+    },
+    "pin_row_spacing": {
+      "value": 12.7,
+      "status": "manufacturer_reference"
+    },
+    "pins_total": {
+      "value": 16,
+      "status": "manufacturer_reference"
+    },
+    "nominal_header_pin_length": {
+      "value": 6,
+      "status": "manufacturer_reference"
+    }
+  },
+  "notes": [
+    "Photograph shows I1/I2 pins rather than current potentiometer; confirm orientation from official pinout and physical board.",
+    "Do not add red height again to 14.45 assembled carrier envelope."
+  ],
+  "sources": [
+    "https://www.pololu.com/product/2969/resources",
+    "https://www.pololu.com/product/2969/specs",
+    "https://www.pololu.com/file/0J1444/mp6500-stepper-motor-driver-carrier-dimensions.pdf"
+  ]
+}
