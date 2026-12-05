@@ -1,6 +1,7 @@
 export const SERVICE = "22840160-0416-48b9-8d20-9b16786ac219";
 const TELEMETRY = "22840161-0416-48b9-8d20-9b16786ac219";
 const COMMAND = "22840162-0416-48b9-8d20-9b16786ac219";
+const FILE_DATA = "22840164-0416-48b9-8d20-9b16786ac219";
 const RESPONSE = "22840163-0416-48b9-8d20-9b16786ac219";
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
@@ -33,6 +34,14 @@ export class RobotBluetooth {
     this.command = await service.getCharacteristic(COMMAND);
     this.response = await service.getCharacteristic(RESPONSE);
     await this.telemetry.readValue();
+    this.fileData?.removeEventListener("characteristicvaluechanged", this.receiveFile);
+    this.fileData = null;
+    try {
+      const fileData = await service.getCharacteristic(FILE_DATA);
+      await fileData.startNotifications();
+      fileData.addEventListener("characteristicvaluechanged", this.receiveFile);
+      this.fileData = fileData;
+    } catch { /* Older firmware and browsers use the compatible read path. */ }
   }
 
   get connected() { return Boolean(this.device?.gatt.connected); }
@@ -45,11 +54,28 @@ export class RobotBluetooth {
     return decoder.decode(await this.telemetry.readValue()).trim();
   }
 
-  async request(command) {
-    const token = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, "0");
+  receiveFile = (event) => {
+    const packet = event.target.value;
+    if (packet.byteLength <= 8 || packet.getUint32(0, true) !== this.fileToken) return;
+    const bytes = new Uint8Array(packet.buffer, packet.byteOffset + 8, packet.byteLength - 8);
+    this.fileSink?.(packet.getUint32(4,true), bytes);
+  };
+
+  async startFile(id, offset, sink) {
+    this.fileToken = crypto.getRandomValues(new Uint32Array(1))[0];
+    this.fileSink = sink;
+    await this.write(this.fileToken.toString(16).padStart(8,"0"), `log burst ${id} ${offset}`);
+  }
+
+  async write(token, command) {
     const bytes = encoder.encode(`${token} ${command}`);
     if (this.command.writeValueWithResponse) await this.command.writeValueWithResponse(bytes);
     else await this.command.writeValue(bytes);
+  }
+
+  async request(command) {
+    const token = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, "0");
+    await this.write(token,command);
     const deadline = performance.now() + 1800;
     while (this.connected && performance.now() < deadline) {
       const reply = decoder.decode(await this.response.readValue()).trim();

@@ -704,6 +704,20 @@ void loop() {
                 snprintf(driveCommand.line, sizeof(driveCommand.line), "%s", line);
                 if (xQueueSend(commands, &driveCommand, 0) == pdTRUE) out.printf("E OK %s\n", !strcmp(line, "stop") ? "stop" : "drive");
                 else out.println("E REJECT queue full");
+            } else if (!strncmp(line, "log burst ", 10)) {
+                char id[17]{};
+                unsigned long offset;
+                if (sscanf(line, "log burst %16s %lu", id, &offset) == 2 &&
+                        xSemaphoreTake(modeLock, 0) == pdTRUE) {
+                    bluetooth.startFile(remote.peer, strtoul(remote.message, nullptr, 16), offset,
+                        [&](uint8_t *data, size_t size) { return runLog.readBlock(id, offset, data, size); });
+                    xSemaphoreGive(modeLock);
+                }
+            } else if (!strncmp(line, "log proof ", 10)) {
+                if (xSemaphoreTake(modeLock, 0) == pdTRUE) {
+                    runLog.proof(line + 10, out);
+                    xSemaphoreGive(modeLock);
+                } else out.println("E LOG busy");
             } else if (!strcmp(line, "config")) {
                 out.printf("E %s\n", configStatus);
             } else if (!strcmp(line, "log next") || !strcmp(line, "log status") ||
@@ -717,11 +731,13 @@ void loop() {
             } else {
                 out.println("E REJECT Bluetooth supports telemetry and log transfer");
             }
-            bluetooth.reply(out);
+            if (strncmp(line, "log burst ", 10)) bluetooth.reply(out);
         }
     }
     if (xSemaphoreTake(modeLock, 0) == pdTRUE) {
         if (runLog.pending) runLog.save();
+        runLog.serviceProof();
+        bluetooth.pumpFile();
         const auto restart = restartRequest.load();
         if (restart != Restart::none) {
             if (restart == Restart::bootloader) REG_WRITE(RTC_CNTL_OPTION1_REG, RTC_CNTL_FORCE_DOWNLOAD_BOOT);

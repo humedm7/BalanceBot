@@ -6,6 +6,7 @@
 #include <esp_heap_caps.h>
 #include <esp_partition.h>
 #include <esp_random.h>
+#include <mbedtls/sha256.h>
 #include "control.h"
 #include "fram_journal.h"
 
@@ -45,6 +46,11 @@ class RunLog {
     RunHeader header;
     FramJournal<RunSample> fram;
     bool mounted = false;
+    char proofId[17]{};
+    uint8_t proofHash[32]{};
+    File proofFile;
+    mbedtls_sha256_context proofContext;
+    bool proofReady = false;
     bool framRetry = false;
     uint64_t samplePeriodUs = kControlPeriodUs;
     uint64_t nextSampleUs = 0;
@@ -236,6 +242,54 @@ public:
             LittleFS.remove("/pending.tmp");
             Serial.println("E LOG save failed");
         }
+    }
+
+    size_t readBlock(const char *id, uint32_t offset, uint8_t *data, size_t size) {
+        if (!mounted || !validId(id)) return 0;
+        char path[24];
+        snprintf(path, sizeof(path), "/%s.bbr", id);
+        File file = LittleFS.open(path, FILE_READ);
+        if (!file || offset >= file.size() || !file.seek(offset)) return 0;
+        return file.read(data, size);
+    }
+
+    void serviceProof() {
+        if (!proofFile) return;
+        uint8_t bytes[2048];
+        const size_t count = proofFile.read(bytes, sizeof(bytes));
+        if (count) mbedtls_sha256_update(&proofContext, bytes, count);
+        if (!count || proofFile.position() == proofFile.size()) {
+            proofReady = proofFile.position() == proofFile.size() &&
+                         mbedtls_sha256_finish(&proofContext, proofHash) == 0;
+            proofFile.close();
+            mbedtls_sha256_free(&proofContext);
+        }
+    }
+
+    void proof(const char *id, Print &out) {
+        if (!mounted || !validId(id)) { out.println("E LOG error"); return; }
+        if (!strcmp(proofId, id)) {
+            if (proofReady) {
+                out.printf("E LOG proof %s ", id);
+                for (uint8_t byte : proofHash) out.printf("%02x", unsigned(byte));
+                out.println();
+                return;
+            }
+            if (proofFile) { out.println("E LOG hashing"); return; }
+        }
+        if (proofFile) {
+            proofFile.close();
+            mbedtls_sha256_free(&proofContext);
+        }
+        char path[24];
+        snprintf(path, sizeof(path), "/%s.bbr", id);
+        proofReady = false;
+        proofFile = LittleFS.open(path, FILE_READ);
+        if (!proofFile) { out.println("E LOG error"); return; }
+        memcpy(proofId, id, sizeof(proofId));
+        mbedtls_sha256_init(&proofContext);
+        mbedtls_sha256_starts(&proofContext, 0);
+        out.println("E LOG hashing");
     }
 
     void command(const char *line, Print &out, size_t blockLimit = 512) {

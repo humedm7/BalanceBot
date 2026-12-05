@@ -2,6 +2,7 @@ import { RobotBluetooth, runMetadata } from "./remote_protocol.mjs";
 import {liveRecording, rawRecording, trialRecording, wireFields as fields, wireReading} from "./recording.mjs";
 
 const robot = new RobotBluetooth();
+const fileWindow = 2048;
 const cloudPath = "/api/cloud/runs";
 const dirty = new Map();
 let cloudRuns = [], cloudStatus = "Checking shared library…", syncInFlight, backfilled = false;
@@ -55,7 +56,7 @@ async function syncCloud() {
         const date = {"X-BalanceBot-Captured-Ms":String(row.savedAt)};
         for (const [variant, body] of [["raw",row.bytes],["live",row.live]]) {
           if (!body) continue;
-          const digest = await sha256(body);
+          const digest = (variant === "raw" && row.digest) || await sha256(body);
           const prior = cloudRuns.find((run)=>run.id===id && run.variant===variant);
           if (prior?.digest === digest) continue;
           const response = await fetchCloud(`/${id}/${variant}`, {method:"PUT",headers:date,body});
@@ -170,11 +171,44 @@ async function download() {
     const [,id,size,crc] = m;
     const cached = await getRun(id);
     const known = cached?.crc === crc && cached.bytes?.length === +size ? cached : null;
-    transfer = {id,crc,count:known ? +size : 0,bytes:known?.bytes || new Uint8Array(+size)};
+    transfer = {id,crc,count:known ? +size : 0,bytes:known?.bytes || new Uint8Array(+size),
+      failures:0, proofRetry:0};
   }
-  const {id,crc,count,bytes} = transfer;
-  if (count < bytes.length) {
+  const job = transfer;
+  const {id,crc,count,bytes} = job;
+  if (count < bytes.length && !job.digest) {
+    const archived = cloudRuns.find((run)=>run.id===id && run.variant==="raw");
+    if (archived && !job.proofChecked) {
+      queue = "checking-cloud";
+      if (Date.now() < job.proofRetry) return;
+      job.proofRetry = Date.now() + 350;
+      const proof = await robot.request(`log proof ${id}`);
+      if (proof === `LOG proof ${id} ${archived.digest}`) job.digest = archived.digest;
+      if (proof === "LOG busy" || proof === "LOG hashing") {
+        job.proofDeadline ??= Date.now() + 5000;
+        if (Date.now() < job.proofDeadline) return;
+      }
+      job.proofChecked = true;
+    }
+  }
+  if (count < bytes.length && !job.digest) {
     queue = "transferring";
+    if (robot.fileData && job.failures < 3) {
+      if (job.window && count < job.window.end && performance.now() < job.window.deadline) return;
+      if (job.window) job.failures = count > job.window.start ? 0 : job.failures + 1;
+      if (job.failures < 3) {
+        const end = Math.min(bytes.length,count + fileWindow);
+        job.window = {start:count,end,deadline:performance.now()+650};
+        await robot.startFile(id,count,(offset, data) => {
+          if (transfer === job && offset === job.count && offset+data.length <= end) {
+            bytes.set(data,offset);
+            job.count += data.length;
+          }
+        });
+        return;
+      }
+      robot.fileSink = null;
+    }
     const response = await robot.request(`log read ${id} ${count}`);
     if (response === "LOG busy") return;
     const prefix = `LOG data ${id} ${count} `;
@@ -188,8 +222,8 @@ async function download() {
   }
   if (!transfer.digest) {
     const metadata = runMetadata(bytes,parseInt(crc,16),id);
-    await merge({id,crc,bytes,...metadata});
     transfer.digest = await sha256(bytes);
+    await merge({id,crc,bytes,digest:transfer.digest,...metadata});
     void syncCloud();
   }
   queue = "awaiting-cloud";
@@ -228,12 +262,13 @@ async function pump() {
       } else if (samples.at(-1)?.mode==="idle") {
         try { await download(); } catch (e) { queue="error"; error=e.message; transfer=null; nextQueue=Date.now()+1800; }
       } else if (samples.at(-1)?.mode==="armed") queue="waiting";
-      await delay(transfer && !transfer.digest ? 12 : 35);
+      await delay(transfer && !transfer.digest ? 8 : 35);
     }
   } catch (e) { status="error"; detail=e.message; robot.device?.gatt?.disconnect(); }
   finally {
     pendingStop?.reject(new Error("Bluetooth disconnected before the stop request"));
     pendingStop=null;
+    robot.fileSink=null;
     loop=false; pendingDrive=null; transfer=null; lastSample=null;
     try { await flush(); } catch (e) { detail=e.message; }
     liveId=null; live=[];
@@ -246,7 +281,7 @@ export async function siteApi(path, options) {
     const after=Number(new URL(path,location.origin).searchParams.get("after") || 0);
     return {kind:status,transport:"bluetooth",detail,queue,queueError:error,config,ports:[],events:[],
       stream,savedCount,cloudStatus,samples:samples.filter((x)=>x.seq>after),
-      progress:transfer && !transfer.digest ? {id:transfer.id,count:transfer.count,size:transfer.bytes.length} : null};
+      progress:queue === "transferring" && transfer && !transfer.digest ? {id:transfer.id,count:transfer.count,size:transfer.bytes.length} : null};
   }
   if (path==="/api/runs") return libraryRuns();
   const replay = /^\/api\/run\/([0-9a-f]{16})$/.exec(path);

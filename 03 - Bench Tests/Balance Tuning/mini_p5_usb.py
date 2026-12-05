@@ -311,27 +311,42 @@ def collect_one(link, directory, progress=None):
         raise ValueError("Invalid run ID or transfer length")
     folder = directory / run_id
     raw = folder / "run.bbr"
-    data = bytearray(raw.read_bytes()) if raw.exists() else bytearray()
+    identity = (run_id, size, crc)
+    saved_partial = getattr(link, "partial_run", None)
+    data = (bytearray(raw.read_bytes()) if raw.exists() else
+            saved_partial[1] if saved_partial and saved_partial[0] == identity else bytearray())
+    link.partial_run = (identity, data)
     if progress:
         progress(run_id, len(data), size)
     next_progress = time.monotonic() + .2
+    misses = 0
     while len(data) < size:
         offset = len(data)
-        response = link.command(f"log read {run_id} {offset}", ("LOG data ", "LOG busy", "LOG error"))
-        if response == "LOG busy":
-            return response
-        prefix = f"LOG data {run_id} {offset} "
-        if not response.startswith(prefix):
-            raise RuntimeError(f"Interrupted log transfer: {response}")
-        block = bytes.fromhex(response[len(prefix):])
-        if not 0 < len(block) <= min(512, size - offset):
-            raise ValueError("Invalid run block length")
+        if link.latest()["mode"] != "idle":
+            return "LOG busy"
+        block = b""
+        if getattr(link, "burst_enabled", False) and misses < 3:
+            block = link.read_burst(run_id, offset, size)
+            misses = 0 if block else misses + 1
+            if not block and misses < 3:
+                continue
+        if not block:
+            response = link.command(f"log read {run_id} {offset}", ("LOG data ", "LOG busy", "LOG error"))
+            if response == "LOG busy":
+                return response
+            prefix = f"LOG data {run_id} {offset} "
+            if not response.startswith(prefix):
+                raise RuntimeError(f"Interrupted log transfer: {response}")
+            block = bytes.fromhex(response[len(prefix):])
+            if not 0 < len(block) <= min(512, size - offset):
+                raise ValueError("Invalid run block length")
         data.extend(block)
         if progress and time.monotonic() >= next_progress:
             progress(run_id, len(data), size)
             next_progress = time.monotonic() + .2
     if len(data) != size:
         raise ValueError("Invalid saved run length")
+    link.partial_run = None
     metadata = save_run(folder, data, int(crc, 16))
     result = link.command(f"log ack {run_id} {crc}", ("LOG cleared ", "LOG busy", "LOG error"))
     if result == "LOG busy":
