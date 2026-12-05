@@ -97,6 +97,32 @@ async function send(action, port = "") {
 
 function svgUse(button, id) { button.querySelector("use").setAttribute("href", `#i-${id}`); }
 
+let lastTransfers = "";
+function updateTransfers() {
+  const rows = board.runTransfers || [];
+  const signature = JSON.stringify(rows);
+  if (signature === lastTransfers) return;
+  lastTransfers = signature;
+  $("nano-transfers").hidden = !rows.length;
+  $("nano-transfer-rows").replaceChildren(...rows.map(({id,status,percent,cleared})=>{
+    const row = document.createElement("li");
+    const name = document.createElement("strong");
+    const label = document.createElement("span");
+    name.textContent = runLabel({id});
+    label.textContent = status;
+    if (cleared) label.className = "transfer-cleared";
+    row.append(name,label);
+    if (percent !== undefined) {
+      const progress = document.createElement("progress");
+      progress.max = 100;
+      progress.value = percent;
+      progress.setAttribute("aria-label", `Download progress for ${name.textContent}`);
+      row.append(progress);
+    }
+    return row;
+  }));
+}
+
 function updateStatus() {
   const kind = mode();
   const history = pageRuns();
@@ -149,7 +175,8 @@ function updateStatus() {
   $("cloud-label").hidden = !board.cloudStatus;
   if (board.cloudStatus) $("cloud-label").textContent = board.cloudStatus;
   $("sync").disabled = board.kind !== "live" && !board.cloudStatus;
-  $("transfer").hidden = !board.progress;
+  updateTransfers();
+  $("transfer").hidden = hosted || !board.progress;
   if (board.progress) {
     const percent = 100 * board.progress.count / board.progress.size;
     $("transfer-text").textContent = `Downloading ${board.progress.id.slice(0, 8)} · ${Math.round(percent)}%`;
@@ -554,6 +581,12 @@ function updateRuns() {
     button.append(icon, document.createTextNode(runLabel(item)));
     button.addEventListener("click", () => openRun(item));
     name.append(button);
+    if (hosted && item.synced) {
+      const synced = document.createElement("span");
+      synced.className = "run-sync";
+      synced.textContent = "Synced";
+      name.append(synced);
+    }
     tr.insertCell().textContent = item.duration_us ? tagged(item.duration_us / 1e6, "s") : "—";
     tr.insertCell().textContent = item.date ? new Date(item.date * 1000).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) : "Sample data";
     const tag = document.createElement("span");

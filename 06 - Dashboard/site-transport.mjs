@@ -5,6 +5,26 @@ const robot = new RobotBluetooth();
 const fileWindow = 2048;
 const cloudPath = "/api/cloud/runs";
 const dirty = new Map();
+const nanoQueue = new Map(), waitingCloud = new Map(), cleared = new Set();
+let inventory, nextInventory = 0, supportsInventory = true;
+const queueEntry = /^([0-9a-f]{16})[ :](\d+)[ :]([0-9a-f]{8})$/;
+const historyKey = "balancebot-cleared-runs";
+
+function readCleared() {
+  try {
+    for (const id of JSON.parse(localStorage.getItem(historyKey) || "[]")) {
+      if (/^[0-9a-f]{16}$/.test(id)) cleared.add(id);
+    }
+  } catch { /* The current session can still show confirmed removals. */ }
+}
+function markCleared(id) {
+  cleared.add(id);
+  if (cleared.size > 50) cleared.delete(cleared.values().next().value);
+  try { localStorage.setItem(historyKey,JSON.stringify([...cleared])); } catch {}
+}
+function cloudHas({id,digest}) {
+  return cloudRuns.some((row)=>row.id===id && row.variant==="raw" && row.digest===digest);
+}
 let cloudRuns = [], cloudStatus = "Checking shared library…", syncInFlight, backfilled = false;
 let pendingStop;
 let storage, library, loop = false, transfer, pendingDrive, stream = 0, seq = 0, savedCount = 0;
@@ -52,23 +72,29 @@ async function syncCloud() {
         backfilled = true;
       }
       cloudRuns = await (await fetchCloud("")).json();
-      for (const [id, row] of dirty) {
-        const date = {"X-BalanceBot-Captured-Ms":String(row.savedAt)};
-        for (const [variant, body] of [["raw",row.bytes],["live",row.live]]) {
+      const pending = [...dirty];
+      const failed = new Set();
+      for (const variant of ["raw","live"]) {
+        for (const [id,row] of pending) {
+          const body = variant === "raw" ? row.bytes : row.live;
           if (!body) continue;
-          const digest = (variant === "raw" && row.digest) || await sha256(body);
-          const prior = cloudRuns.find((run)=>run.id===id && run.variant===variant);
-          if (prior?.digest === digest) continue;
-          const response = await fetchCloud(`/${id}/${variant}`, {method:"PUT",headers:date,body});
-          const saved = await response.json();
-          if (saved.id !== id || saved.variant !== variant || (variant === "raw" && saved.digest !== digest)) {
-            throw new Error("Shared library did not confirm the uploaded recording");
-          }
-          cloudRuns = [...cloudRuns.filter((run)=>run.id!==id || run.variant!==variant),saved];
+          try {
+            const digest = (variant === "raw" && row.digest) || await sha256(body);
+            const prior = cloudRuns.find((run)=>run.id===id && run.variant===variant);
+            if (prior?.digest === digest) continue;
+            const headers = {"X-BalanceBot-Captured-Ms":String(row.savedAt)};
+            const saved = await (await fetchCloud(`/${id}/${variant}`, {method:"PUT",headers,body})).json();
+            if (saved.id !== id || saved.variant !== variant || (variant === "raw" && saved.digest !== digest)) {
+              throw new Error("Shared library did not confirm the uploaded recording");
+            }
+            cloudRuns = [...cloudRuns.filter((run)=>run.id!==id || run.variant!==variant),saved];
+          } catch { failed.add(id); }
         }
-        if (dirty.get(id) === row) dirty.delete(id);
       }
-      cloudStatus = "Shared library up to date";
+      for (const [id,row] of pending) {
+        if (!failed.has(id) && dirty.get(id) === row) dirty.delete(id);
+      }
+      cloudStatus = failed.size ? "Some runs still need to sync" : "Shared library up to date";
     } catch {
       cloudStatus = "Shared library offline · this device keeps its copies";
     }
@@ -84,7 +110,9 @@ async function libraryRuns() {
       visible.set(run.id, {...run, kind:"balance"});
     }
   }
-  return [...visible.values()].sort((a,b)=>b.date-a.date);
+  return [...visible.values()].map(run=>({
+    ...run, synced:cloudRuns.some(item=>item.id===run.id && item.variant!=="live"),
+  })).sort((a,b)=>b.date-a.date);
 }
 async function replayRun(id) {
   const local = await getRun(id);
@@ -142,7 +170,11 @@ async function record(line) {
   const elapsedIndex = fields.indexOf("run_elapsed_us");
   const id = values[fields.indexOf("run_id")];
   const active = values[1] === "armed" && /^[0-9a-f]{16}$/.test(id || "") && id !== "0000000000000000";
-  if (liveId && (!active || liveId !== id)) { await flush(); liveId = null; live = []; pendingDrive = null; }
+  if (liveId && (!active || liveId !== id)) {
+    await flush();
+    liveId = null; live = []; pendingDrive = null;
+    inventory = null; nextInventory = 0; nextQueue = 0;
+  }
   if (active) {
     if (liveId !== id) {
       liveId = id;
@@ -159,19 +191,110 @@ async function record(line) {
   samples.push(sample);
   if (samples.length > 650) samples = samples.slice(-600);
 }
+function parseEntry(text) {
+  const match = queueEntry.exec(text);
+  if (!match || +match[2] < 164 || +match[2] > 4*1024*1024+164) {
+    throw new Error("Invalid run entry from the Nano");
+  }
+  return {id:match[1], size:+match[2], crc:match[3]};
+}
+
+async function scanQueue() {
+  inventory ??= {offset:0, rows:new Map()};
+  const response = await robot.request(`log queue ${inventory.offset}`);
+  if (response.startsWith("REJECT")) {
+    supportsInventory = false;
+    inventory = null;
+    return;
+  }
+  if (response === "LOG busy") {
+    nextInventory = Date.now()+250;
+    return;
+  }
+  const parts = response.split(" ");
+  if (parts[0] !== "LOG" || parts[1] !== "queue" ||
+      (parts[2] !== "end" && (!/^\d+$/.test(parts[2]) || +parts[2] <= inventory.offset))) {
+    inventory = null;
+    nextInventory = Date.now()+1600;
+    throw new Error(response);
+  }
+  for (const entry of parts.slice(3).map(parseEntry)) inventory.rows.set(entry.id,entry);
+  if (parts[2] !== "end") {
+    inventory.offset = +parts[2];
+    return;
+  }
+  nanoQueue.clear();
+  for (const entry of inventory.rows.values()) nanoQueue.set(entry.id,entry);
+  inventory = null;
+  nextInventory = Date.now()+4500;
+  for (const [id,job] of waitingCloud) {
+    if (!nanoQueue.has(id) && cloudHas(job)) {
+      waitingCloud.delete(id);
+      markCleared(id);
+    }
+  }
+  if (transfer && !nanoQueue.has(transfer.id)) transfer = null;
+}
+
+async function clearConfirmed() {
+  const job = [...waitingCloud.values()].find(entry=>cloudHas(entry) && Date.now() >= entry.ackAfter);
+  if (!job) return false;
+  job.ackAfter = Date.now()+450;
+  const response = await robot.request(`log ack ${job.id} ${job.crc}`);
+  if (response === "LOG busy") return true;
+  if (response !== `LOG cleared ${job.id}`) {
+    nextInventory = 0;
+    job.ackAfter = Date.now()+2000;
+    throw new Error(response);
+  }
+  waitingCloud.delete(job.id);
+  nanoQueue.delete(job.id);
+  markCleared(job.id);
+  nextQueue=0; queue="saved"; savedCount++;
+  return true;
+}
+
+async function nextRun() {
+  if (supportsInventory) return [...nanoQueue.values()].find(entry=>!waitingCloud.has(entry.id));
+  if (Date.now() < nextQueue) return;
+  nextQueue = Date.now()+1600;
+  const response = await robot.request("log next");
+  if (response === "LOG empty") {
+    nanoQueue.clear();
+    for (const [id,job] of waitingCloud) {
+      if (cloudHas(job)) {
+        waitingCloud.delete(id);
+        markCleared(id);
+      }
+    }
+    return;
+  }
+  if (response === "LOG busy") return null;
+  if (!response.startsWith("LOG next ")) throw new Error(response);
+  const entry = parseEntry(response.slice(9));
+  nanoQueue.set(entry.id,entry);
+  if (!waitingCloud.has(entry.id)) return entry;
+}
+
 async function download() {
+  if (await clearConfirmed()) return;
+  if (supportsInventory && Date.now() >= nextInventory && (!transfer || nextInventory===0)) {
+    await scanQueue();
+    return;
+  }
   if (!transfer) {
     if (Date.now() < nextQueue) return;
-    nextQueue = Date.now() + 1600;
-    const response = await robot.request("log next");
-    if (response === "LOG empty") { queue = "empty"; return; }
-    if (response === "LOG busy") return;
-    const m = /^LOG next ([0-9a-f]{16}) (\d+) ([0-9a-f]{8})$/.exec(response);
-    if (!m || +m[2]<164 || +m[2]>4*1024*1024+164) throw new Error(response);
-    const [,id,size,crc] = m;
+    const entry = await nextRun();
+    if (entry === null) return;
+    if (!entry) {
+      queue = waitingCloud.size ? "awaiting-cloud" : nanoQueue.size ? "waiting" : "empty";
+      return;
+    }
+    const {id,size,crc} = entry;
+    nextQueue = 0;
     const cached = await getRun(id);
-    const known = cached?.crc === crc && cached.bytes?.length === +size ? cached : null;
-    transfer = {id,crc,count:known ? +size : 0,bytes:known?.bytes || new Uint8Array(+size),
+    const known = cached?.crc === crc && cached.bytes?.length === size ? cached : null;
+    transfer = {...entry,count:known ? size : 0,bytes:known?.bytes || new Uint8Array(size),
       failures:0, proofRetry:0};
   }
   const job = transfer;
@@ -222,16 +345,17 @@ async function download() {
   }
   if (!transfer.digest) {
     const metadata = runMetadata(bytes,parseInt(crc,16),id);
-    transfer.digest = await sha256(bytes);
-    await merge({id,crc,bytes,digest:transfer.digest,...metadata});
+    const digest = await sha256(bytes);
+    await merge({id,crc,bytes,digest,...metadata});
+    job.digest = digest;
     void syncCloud();
   }
+  robot.fileSink = null;
+  waitingCloud.set(id,{id,crc,digest:job.digest,ackAfter:0});
+  transfer = null;
+  nextQueue = 0;
   queue = "awaiting-cloud";
-  if (!cloudRuns.some((run)=>run.id===id && run.variant==="raw" && run.digest===transfer.digest)) return;
-  const response = await robot.request(`log ack ${id} ${crc}`);
-  if (response === "LOG busy") return;
-  if (response !== `LOG cleared ${id}`) { transfer=null; throw new Error(response); }
-  transfer=null; nextQueue=0; queue="saved"; savedCount++;
+
 }
 const delay = (ms) => new Promise((r)=>setTimeout(r,ms));
 
@@ -260,7 +384,12 @@ async function pump() {
           await robot.request(`drive ${forward.toFixed(3)} ${turn.toFixed(3)}`);
         }
       } else if (samples.at(-1)?.mode==="idle") {
-        try { await download(); } catch (e) { queue="error"; error=e.message; transfer=null; nextQueue=Date.now()+1800; }
+        if (Date.now() >= nextQueue) {
+          try { await download(); } catch (e) {
+            queue="error"; error=e.message; nextQueue=Date.now()+1200;
+            if (transfer && transfer.count === transfer.size && !transfer.digest) transfer = null;
+          }
+        }
       } else if (samples.at(-1)?.mode==="armed") queue="waiting";
       await delay(transfer && !transfer.digest ? 8 : 35);
     }
@@ -276,14 +405,35 @@ async function pump() {
   }
 }
 
+function runTransfers() {
+  const active = [...nanoQueue.keys()].map(id=>{
+    const waiting = waitingCloud.get(id);
+    if (waiting) return {id,status:cloudHas(waiting) ? "Synced · clearing Nano" : "Waiting for Site sync"};
+    if (transfer?.id === id) {
+      const percent = Math.round(100*transfer.count/transfer.size);
+      if (queue === "checking-cloud") return {id,status:"Checking shared library"};
+      if (queue === "waiting") return {id,status:`Paused for balancing · ${percent}%`};
+      if (queue === "error") return {id,status:`Retrying · ${percent}%`};
+      return {id,status:`Downloading · ${percent}%`,percent};
+    }
+    return {id,status:"Queued on Nano"};
+  });
+  return [...active,...[...cleared].reverse().slice(0,6)
+    .filter(id=>!nanoQueue.has(id)).map(id=>({id,status:"Synced · cleared from Nano",cleared:true}))];
+}
+
 export async function siteApi(path, options) {
   if (path.startsWith("/api/state")) {
     const after=Number(new URL(path,location.origin).searchParams.get("after") || 0);
     return {kind:status,transport:"bluetooth",detail,queue,queueError:error,config,ports:[],events:[],
       stream,savedCount,cloudStatus,samples:samples.filter((x)=>x.seq>after),
+      runTransfers:runTransfers(),
       progress:queue === "transferring" && transfer && !transfer.digest ? {id:transfer.id,count:transfer.count,size:transfer.bytes.length} : null};
   }
-  if (path==="/api/runs") return libraryRuns();
+  if (path==="/api/runs") {
+    if (!backfilled) readCleared();
+    return libraryRuns();
+  }
   const replay = /^\/api\/run\/([0-9a-f]{16})$/.exec(path);
   if (replay) return replayRun(replay[1]);
   if (path==="/api/control") {
@@ -295,11 +445,13 @@ export async function siteApi(path, options) {
       try {
         await robot.connect();
         config=(await robot.request("config")).replace(/^CONFIG ready /,"");
+        readCleared();
+        nanoQueue.clear(); waitingCloud.clear(); inventory=null; supportsInventory=true; nextInventory=0;
         samples=[];stream++;status="live";detail="BalanceBot connected over Bluetooth";nextQueue=0;
         pump();
       } catch(e) { status="error";detail=e.message;robot.device?.gatt?.disconnect();throw e; }
     } else if (action==="disconnect") robot.device?.gatt?.disconnect();
-    else if (action==="sync") { nextQueue=0; void syncCloud(); }
+    else if (action==="sync") { nextQueue=0; nextInventory=0; inventory=null; readCleared(); void syncCloud(); }
     else if (action==="stop-run") {
       if (!robot.connected) throw new Error("Connect the BalanceBot first");
       pendingDrive=null;

@@ -721,7 +721,8 @@ void loop() {
             } else if (!strcmp(line, "config")) {
                 out.printf("E %s\n", configStatus);
             } else if (!strcmp(line, "log next") || !strcmp(line, "log status") ||
-                       !strncmp(line, "log read ", 9) || !strncmp(line, "log ack ", 8)) {
+                       !strncmp(line, "log read ", 9) || !strncmp(line, "log ack ", 8) ||
+                       !strncmp(line, "log queue ", 10)) {
                 if (xSemaphoreTake(modeLock, 0) == pdTRUE) {
                     runLog.command(line, out, 224);
                     xSemaphoreGive(modeLock);

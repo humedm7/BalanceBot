@@ -22,6 +22,8 @@ Both dashboards have **Live monitor**, **Simulator**, **Remote control**, and **
 
 Recent firmware sends completed files in short Bluetooth bursts. A new balance run pauses the transfer, and the dashboard resumes from the last received byte. If the shared Site already has the full file, the phone can match its SHA-256 to the Nano copy and clear it without downloading it again.
 
+The **Nano transfer queue** lists the recordings still on the robot, the active download and its progress, files waiting for Site sync, and verified files cleared from the Nano. The phone starts the next queued download while an earlier file waits for its Site confirmation. A new balance run pauses Bluetooth downloads while uploads already underway can finish.
+
 The private Site is the shared run library. Sign into it on any device to replay runs and download CSVs. The Mac uploads its existing Nano recordings and older USB trials automatically. The Site uploads recordings already saved in the current browser the next time you open it. If a different browser contains older runs, open the Site in that browser once to sync them. Local recordings and `.bbruns` import and export remain available as backups.
 
 For a new Mac, configure the Site's owner service credential once with `python "06 - Dashboard/cloud_archive.py" --configure`. The prompt hides the value and stores it in a user-only file under `~/Library/Application Support/BalanceBot`. The dashboard connects to that Site in a background thread. `--no-cloud` enables local-only operation.

@@ -292,6 +292,33 @@ public:
         out.println("E LOG hashing");
     }
 
+    void listQueue(unsigned long start, Print &out) {
+        struct Entry { char id[17]; unsigned size; uint32_t crc; } page[8]{};
+        size_t count = 0;
+        unsigned long index = 0;
+        bool more = false;
+        File root = LittleFS.open("/");
+        for (File file = root.openNextFile(); file; file = root.openNextFile()) {
+            const String name = file.name();
+            const String id = name.substring(0, 16);
+            if (name.length() != 20 || !name.endsWith(".bbr") || !validId(id.c_str())) continue;
+            if (index++ < start) continue;
+            uint32_t crc;
+            if (!footer(file, crc)) continue;
+            if (count == sizeof(page) / sizeof(page[0])) { more = true; break; }
+            memcpy(page[count].id, id.c_str(), sizeof(page[count].id));
+            page[count].size = unsigned(file.size());
+            page[count++].crc = crc;
+        }
+        out.print("E LOG queue ");
+        if (more) out.print(index - 1);
+        else out.print("end");
+        for (size_t i = 0; i < count; ++i) {
+            out.printf(" %s:%u:%08lx", page[i].id, page[i].size, static_cast<unsigned long>(page[i].crc));
+        }
+        out.println();
+    }
+
     void command(const char *line, Print &out, size_t blockLimit = 512) {
         if (!strcmp(line, "log init new install")) {
             if (mounted) {
@@ -329,6 +356,11 @@ public:
                 }
             }
             out.println("E LOG empty");
+            return;
+        }
+        unsigned long start;
+        if (sscanf(line, "log queue %lu", &start) == 1) {
+            listQueue(start, out);
             return;
         }
         char id[17]{};
