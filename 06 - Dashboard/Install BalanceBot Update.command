@@ -48,5 +48,5 @@ if (( dashboard_running )); then
   action '{"action":"connect"}'
   trap - EXIT
 fi
-print 'Update verified. Open the dashboard and choose Connection → Show pairing PIN before unplugging USB.'
+print 'Update verified. Choose BalanceBot in the dashboard Bluetooth connection dialog.'
 open "$dashboard_dir/Open BalanceBot Dashboard.command"

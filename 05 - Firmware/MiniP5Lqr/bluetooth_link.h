@@ -2,9 +2,6 @@
 
 #include <Arduino.h>
 #include <BLEDevice.h>
-#include <BLESecurity.h>
-#include <Preferences.h>
-#include <esp_random.h>
 #include <freertos/queue.h>
 
 namespace balancebot {
@@ -55,48 +52,30 @@ private:
     BLEServer *server = nullptr;
     BLECharacteristic *telemetry = nullptr;
     BLECharacteristic *response = nullptr;
-    uint32_t pin = 0;
     uint32_t lastTelemetry = 0;
 
 public:
     void begin() {
-        Preferences settings;
-        if (!settings.begin("balancebot", false)) return;
-        pin = settings.getUInt("ble-pin", 0);
-        if (!pin) {
-            pin = 100000 + esp_random() % 900000;
-            if (settings.putUInt("ble-pin", pin) != sizeof(pin)) pin = 0;
-        }
-        settings.end();
-        if (!pin) return;
         receiver.queue = xQueueCreate(4, sizeof(Request));
         if (!receiver.queue) return;
-        BLEDevice::init("BalanceBot MINI P5");
+        BLEDevice::init("BalanceBot");
         if (!BLEDevice::getInitialized()) return;
 
-        BLESecurity::setPassKey(true, pin);
-        BLESecurity::setCapability(ESP_IO_CAP_OUT);
-        BLESecurity::setAuthenticationMode(true, true, true);
         server = BLEDevice::createServer();
         server->advertiseOnDisconnect(true);
         auto *service = server->createService(kService);
         telemetry = service->createCharacteristic(kTelemetry, BLECharacteristic::PROPERTY_READ);
-        telemetry->setAccessPermissions(ESP_GATT_PERM_READ_ENC_MITM);
+        telemetry->setAccessPermissions(ESP_GATT_PERM_READ);
         response = service->createCharacteristic(kResponse, BLECharacteristic::PROPERTY_READ);
-        response->setAccessPermissions(ESP_GATT_PERM_READ_ENC_MITM);
+        response->setAccessPermissions(ESP_GATT_PERM_READ);
         auto *command = service->createCharacteristic(kCommand, BLECharacteristic::PROPERTY_WRITE);
-        command->setAccessPermissions(ESP_GATT_PERM_WRITE_ENC_MITM);
+        command->setAccessPermissions(ESP_GATT_PERM_WRITE);
         command->setCallbacks(&receiver);
         service->start();
         auto *advertising = BLEDevice::getAdvertising();
         advertising->addServiceUUID(kService);
         advertising->setScanResponse(true);
         BLEDevice::startAdvertising();
-    }
-
-    void printPin(Print &out) const {
-        if (server) out.printf("E BLE PIN %06lu\n", static_cast<unsigned long>(pin));
-        else out.println("E BLE unavailable");
     }
 
     bool receive(Request &request) {

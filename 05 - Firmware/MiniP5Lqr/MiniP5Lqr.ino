@@ -672,7 +672,7 @@ void loop() {
             input.line[used] = '\0';
             if (used && !overflow) {
                 if (!strcmp(input.line, "ble pin")) {
-                    bluetooth.printPin(Serial);
+                    Serial.println("E BLE no PIN required");
                 } else if (!strncmp(input.line, "log ", 4)) {
                     if (xSemaphoreTake(modeLock, 0) == pdTRUE) {
                         runLog.command(input.line, Serial);

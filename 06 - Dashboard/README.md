@@ -11,7 +11,7 @@ The dashboard opens at [localhost](http://127.0.0.1:8765). It uses the same Pyth
 ## Connect and operate the robot
 
 1. Switch the motor battery off and reconnect USB. Run [Install BalanceBot Update.command](Install%20BalanceBot%20Update.command). It installs only the app image and verifies the existing log partition.
-2. In the Mac dashboard, open **Connection → Show pairing PIN** while USB is connected. For wireless use on the Mac, choose **Connect Bluetooth** and enter the PIN if macOS prompts. Leave the dashboard on USB if you want to drive while tethered.
+2. For wireless use, choose **Connect Bluetooth** and select **BalanceBot**. Current firmware connects without a pairing PIN. The PIN button is for earlier firmware.
 3. On the floor, power the robot flat, wait about 1 second, and lift it into balance before using **Remote control**. Ease into upright and support it until the motors engage. After a fall, set it down for another second and lift it again. Up and down drive forward and back. Left and right steer, or spin when stationary. The touch joystick combines both axes. Releasing the input or losing the connection returns the speed targets to zero.
 
 Open the [private phone dashboard](https://balancebot-mini-p5-control.humedm.chatgpt.site) in Chrome on Android or a browser with Web Bluetooth support on iPhone, such as Bluefy. Choose **Connect Bluetooth** and keep the control page in the foreground. Use one controller at a time. The Mac needs no Wi-Fi connection to the robot. The phone needs internet to load the private Site and talks directly to the robot over Bluetooth afterward.
