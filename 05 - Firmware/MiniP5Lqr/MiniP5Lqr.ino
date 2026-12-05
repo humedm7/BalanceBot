@@ -511,9 +511,11 @@ void frame(int64_t now, int gap) {
                                - (estimator.lag - startLag) + pitch - startPitch);
         estimator.observeCommand(drive.speed, drive.accel);
         reference.update(now, position, error);
+        // Lead the balance target with the lean needed to track the drive ramp.
+        const float movingError = error - profile->leanPerAcceleration * reference.acceleration;
         target = drive.update(*profile, position - reference.position,
                               kRadius * (estimator.shaft + estimator.q) - reference.velocity,
-                              error, estimator.q, estimator.lag, kRobotUsePd, reference.velocity);
+                              movingError, estimator.q, estimator.lag, kRobotUsePd, reference.velocity);
         const float turn = reference.differential(drive.speed);
         const float speeds[] = {drive.speed + turn, drive.speed - turn};
         for (int i = 0; i < 2; ++i) {

@@ -24,7 +24,7 @@ int main() {
     assert(LiftStart::flatPose(front, rear, 1.055f, 0, 0));
     assert(!LiftStart::flatPose(rear, rear, 1, 0, .5f));
     assert(!LiftStart::flatPose(120.f * kRad, rear, 1, 0, 0));
-    assert(LiftStart::uprightPose(1.9f * kRad, .5f * kRad, 1, 24.f * kRad, 0));
+    assert(LiftStart::uprightPose(2.9f * kRad, .5f * kRad, 1.095f, 39.f * kRad, 0));
     assert(!LiftStart::uprightPose(0, 0, 1, 60.f * kRad, 0));
     assert(!LiftStart::uprightPose(0, 4.f * kRad, 1, 0, 0));
 
@@ -43,8 +43,8 @@ int main() {
     assert(!lift.update(1700000, true, true, false, true));
     assert(!lift.update(1730000, true, false, false, true));
     assert(!lift.update(1735000, true, true, false, true));
-    assert(!lift.update(1805000, true, true, false, true));
-    assert(lift.update(1810000, true, true, false, true));
+    assert(!lift.update(1780000, true, true, false, true));
+    assert(lift.update(1785000, true, true, false, true));
 
     // stop() resets the gesture after every balance session, regardless of transport.
     lift = {};
@@ -75,7 +75,7 @@ def main():
         subprocess.run([binary], check=True)
     print("Lift gate: both resting sides, missed samples, fast passes, interlocks and repeated lifts.")
     peak = 0.
-    for pitch, rate in product((-2., 0., 2.), (-25., 0., 25.)):
+    for pitch, rate in product((-3., 0., 3.), (-40., 0., 40.)):
         trace = run(Config(controller="LQR", battery="mid", actuator="Two-phase", tilt_deg=pitch,
                            rate_deg_s=rate, duration=3., seed=20261201)).trace
         error = trace["pitch"] - trace["pitch_physical_ref"]

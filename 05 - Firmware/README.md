@@ -41,11 +41,13 @@ To watch the wheel response on a stand, secure the chassis upright with both whe
 Before using battery-only startup, verify both DIS inputs at power-up and reset with the Nano and drivers powered together. Keep the floor clear and the battery switch within reach. [DIS reset check](../02%20-%20Circuit/README.md#verify-driver-disable-at-reset)
 
 1. **Set it down and power it on.** Let it rest on its front or back for about **1 second** with the motors disabled.
-2. **Lift it onto its wheels at a comfortable speed.** Ease into upright and support it until the motors engage. The controller looks for pitch within **2° of trim** and spin at or below **25°/s** for **75 ms** near upright. The accelerometer and filtered pitch must agree within **3°**. These timing and rate checks do not apply to the middle of the lift. Brief bad samples suspend engagement and keep the completed flat hold.
+2. **Lift it onto its wheels at a comfortable speed.** Ease into upright and support it until the motors engage. The controller looks for pitch within **3° of trim** and spin at or below **40°/s** for **50 ms** near upright. The accelerometer and filtered pitch must agree within **3°**. These timing and rate checks do not apply to the middle of the lift. Brief bad samples suspend engagement and keep the completed flat hold.
 3. **Release gently and film the run.** It keeps balancing while upright and healthy. There’s no fixed run duration and USB is optional. A fall of about **45°** in either direction around trim, stale IMU, STEP fault or missed control deadline disables both drivers. For an intentional stop, support it and lower it past the cutoff while leaving power on for log saving.
 4. **Set it down to go again.** After a fall or reset, give it another second on the ground before lifting. This works with USB, Bluetooth, or no remote connected. If a STEP transmit deadline was missed, the controller waits for the outstanding pulses to finish and verifies their counts before it can re-arm. A STEP readback mismatch requires a reboot with the motor battery off.
 
 The control loop targets **200 Hz** and limits the command to about **2,400 STEP/s**. For the first floor run, keep a hand ready to catch the chassis and confirm both wheels move under the lean as you release. Compare physical axle travel with the STEP-based estimate in the log. [Control and shutdown logic](MiniP5Lqr/MiniP5Lqr.ino) · [Balance records](../03%20-%20Bench%20Tests/Balance%20Tuning/README.md)
+
+Remote forward and reverse commands use a gradual acceleration ramp with a modeled lean target during acceleration and braking. Steering follows the observed orientation of the assembled robot. The drive timeout ramps the translation reference back to zero if commands stop arriving.
 
 ## Record and collect runs
 

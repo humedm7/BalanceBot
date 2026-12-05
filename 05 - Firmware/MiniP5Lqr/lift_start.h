@@ -8,9 +8,9 @@ namespace balancebot {
 // All times are microseconds on the board's monotonic clock.
 struct LiftStart {
     static constexpr int64_t kFlatHoldUs = 1000000;
-    static constexpr int64_t kUprightHoldUs = 75000;
-    static constexpr float kArmPitchWindow = 2.f * kRad;
-    static constexpr float kArmSpinLimit = 25.f * kRad;
+    static constexpr int64_t kUprightHoldUs = 50000;
+    static constexpr float kArmPitchWindow = 3.f * kRad;
+    static constexpr float kArmSpinLimit = 40.f * kRad;
 
     enum Stage { waitFlat, readyToLift, lifting };
     Stage stage = waitFlat;
@@ -23,7 +23,7 @@ struct LiftStart {
     }
 
     static bool uprightPose(float pitchError, float rawAgreement, float gravity, float spin, float sideways) {
-        return fabsf(gravity - 1.f) < .08f && fabsf(sideways) < .15f &&
+        return fabsf(gravity - 1.f) < .10f && fabsf(sideways) < .15f &&
                fabsf(pitchError) <= kArmPitchWindow && fabsf(rawAgreement) <= 3.f * kRad &&
                spin <= kArmSpinLimit;
     }
