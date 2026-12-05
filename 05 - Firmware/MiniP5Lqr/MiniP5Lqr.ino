@@ -57,7 +57,7 @@ SemaphoreHandle_t modeLock;
 TaskHandle_t controlTask;
 esp_timer_handle_t ticker;
 uint8_t imuAddress;
-Vec accelRaw{}, gyroRaw{}, up{}, forward{}, pitchAxis{}, gyroBias{}, trimGravityAxis{};
+Vec accelRaw{}, gyroRaw{}, up{}, forward{}, pitchAxis{}, gyroBias{};
 Estimator estimator;
 Drive drive;
 Drive wheelPulse[2];
@@ -124,7 +124,6 @@ void loadRobotConfig() {
     forward = (kRobotForward - up * kRobotForward.dot(up)).unit();
     pitchAxis = up.cross(forward);
     flatPitch = atan2f(-kRobotFlat.dot(forward), kRobotFlat.dot(up));
-    trimGravityAxis = up * cosf(measuredTrim) - forward * sinf(measuredTrim);
     gyroBias = kRobotGyroBias;
     configReady = true;
     snprintf(configStatus, sizeof(configStatus), "CONFIG ready %s", kRobotConfigId);
@@ -502,9 +501,7 @@ void frame(int64_t now, int gap) {
     const int64_t elapsed = now - began;
     if (mode == armed || mode == tiltTest) {
         if (clipped) return stop("FAULT accelerometer clipped");
-        if (fabsf(error) >= kFallAngle ||
-                (fabsf(gravity - 1.f) < .12f && accelRaw.dot(trimGravityAxis) <= .7071f * gravity))
-            return stop("FAULT fall");
+        if (fabsf(error) >= kFallAngle) return stop("FAULT fall");
     }
     if (mode == armed) {
         position = kRadius * (.5f * (netSteps[0] + netSteps[1]) * kStep
