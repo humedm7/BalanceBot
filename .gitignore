@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 *.bbr
+*.bbruns
 __pycache__/
 *.py[cod]
 node_modules/
