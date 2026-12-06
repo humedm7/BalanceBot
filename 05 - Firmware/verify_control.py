@@ -21,6 +21,16 @@ NATIVE = r"""
 using namespace balancebot;
 
 int main() {
+    const auto &profile = kProfiles[1];
+    Estimator impact;
+    // A clipped sample cannot set a new gravity reference. Once initialized,
+    // a clipped frame integrates the gyro without accelerometer correction.
+    impact.sample(profile, .005f, .5f, .866f, 1.f, 0.f, 1.5f, 13.f, false);
+    if (impact.initialized) return 3;
+    impact.sample(profile, .005f, 0.f, 1.f, 1.f, 0.f);
+    impact.sample(profile, .005f, .5f, .866f, 1.f, 1.f, 1.5f, 13.f, false);
+    if (fabsf(impact.theta - .0025f) > 1.e-7f) return 4;
+
     Estimator est;
     Drive drive;
     int b;

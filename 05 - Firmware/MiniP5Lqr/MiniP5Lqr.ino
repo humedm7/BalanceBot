@@ -22,7 +22,9 @@ constexpr gpio_num_t kDirPins[] = {GPIO_NUM_6, GPIO_NUM_8};
 constexpr uint8_t kImuIdentity = 0x68;
 constexpr uint8_t kWhoAmI = 0x75, kPowerManagement = 0x6B;
 constexpr uint8_t kInterruptStatus = 0x3A, kAccelOutput = 0x3B;
-constexpr float kAccelScale = 1.f / 16384.f;
+constexpr uint8_t kAccelConfig = 0x1C, kAccelRange4G = 0x08;
+constexpr float kAccelScale = 1.f / 8192.f;
+constexpr float kAccelClipG = 3.99f;
 constexpr float kGyroScale = kRad / 131.f;
 constexpr int kStaleUs = kImuStaleUs;
 constexpr int kHeartbeatUs = 750000;
@@ -59,6 +61,7 @@ esp_timer_handle_t ticker;
 uint8_t imuAddress;
 Vec accelRaw{}, gyroRaw{}, up{}, forward{}, pitchAxis{}, gyroBias{};
 Estimator estimator;
+bool accelClipped = false;
 Drive drive;
 Drive wheelPulse[2];
 DriveReference reference;
@@ -175,9 +178,9 @@ bool configureImu() {
     uint8_t control = 0;
     if (!readReg(kPowerManagement, &control, 1) || (control & 0x80)) return false;
     initFailure = "FAULT IMU register readback";
-    // Match commissioning: 200 Hz, DLPF setting 2, ±250 deg/s and ±2 g.
+    // 200 Hz, DLPF setting 2, ±250 deg/s and ±4 g for impact headroom.
     constexpr uint8_t registers[][2] = {{kPowerManagement, 0x01}, {0x6C, 0},
-        {0x1A, 2}, {0x19, 4}, {0x1B, 0}, {0x1C, 0}, {0x37, 0}, {0x38, 1}};
+        {0x1A, 2}, {0x19, 4}, {0x1B, 0}, {kAccelConfig, kAccelRange4G}, {0x37, 0}, {0x38, 1}};
     for (const auto &reg : registers) {
         uint8_t value = 0;
         if (i2c_master_transmit(imu, reg, 2, 3) != ESP_OK ||
@@ -210,6 +213,7 @@ void sampleImu() {
     }
 
     accelRaw = vectorFrom(raw, kAccelScale);
+    accelClipped = fmaxf(fabsf(accelRaw.x), fmaxf(fabsf(accelRaw.y), fabsf(accelRaw.z))) >= kAccelClipG;
     gyroRaw = vectorFrom(raw + 8, kGyroScale);
     const int64_t gap = sampleTime - lastGyro;
     if (configReady) {
@@ -219,7 +223,7 @@ void sampleImu() {
         }
         estimator.sample(*profile, fmaxf(.0001f, gap * 1.e-6f), accelRaw.dot(forward),
                          accelRaw.dot(up), accelRaw.norm(), (gyroRaw - gyroBias).dot(pitchAxis),
-                         kRobotAccelTau, kRobotUsePd ? kPdRateHz : kRobotRateHz);
+                         kRobotAccelTau, kRobotUsePd ? kPdRateHz : kRobotRateHz, !accelClipped);
     }
     lastGyro = lastAccel = sampleTime;
     ++gyroSamples;
@@ -495,14 +499,10 @@ void frame(int64_t now, int gap) {
     const float error = pitch - measuredTrim;
     const float gravity = accelRaw.norm();
     const float spin = (gyroRaw - gyroBias).norm();
-    const bool clipped = fmaxf(fabsf(accelRaw.x), fmaxf(fabsf(accelRaw.y), fabsf(accelRaw.z))) > 1.99f;
 
     uint16_t edges[17];
     const int64_t elapsed = now - began;
-    if (mode == armed || mode == tiltTest) {
-        if (clipped) return stop("FAULT accelerometer clipped");
-        if (fabsf(error) >= kFallAngle) return stop("FAULT fall");
-    }
+    if ((mode == armed || mode == tiltTest) && fabsf(error) >= kFallAngle) return stop("FAULT fall");
     if (mode == armed) {
         position = kRadius * (.5f * (netSteps[0] + netSteps[1]) * kStep
                                - (estimator.lag - startLag) + pitch - startPitch);
@@ -557,7 +557,7 @@ void frame(int64_t now, int gap) {
         if (!sendPulses(0, count, edges) || !sendPulses(1, count, edges))
             return stop("FAULT STEP transmit");
     } else {
-        const bool imuUsable = estimator.initialized && fresh(now) && !clipped && gap < kStaleUs;
+        const bool imuUsable = estimator.initialized && fresh(now) && !accelClipped && gap < kStaleUs;
         const float accelPitch = atan2f(-accelRaw.dot(forward), accelRaw.dot(up));
         const float sideways = accelRaw.dot(pitchAxis);
         const bool flat = LiftStart::flatPose(accelPitch, flatPitch, gravity, spin, sideways);

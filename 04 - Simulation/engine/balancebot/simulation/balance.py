@@ -107,7 +107,9 @@ def run_steps(c=None, *, live=None, drive_reference=None):
             if live is not None:
                 controller = live.select(controller, model, estimator)
             estimate = estimator.update(imu.deliver(time), time, .5*sum(counts)*drive.step, drive.speed, drive.accel)
-            if index:
+            if drive_reference is not None:
+                reference.update(time, estimate.x, estimate.theta-model.trim)
+            elif index:
                 reference.update(time, time-last_control_time)
             if controller.config.controller == "LQR" and previous_mode != "LQR":
                 reference.x, reference.v, reference.a = estimate.x, 0., 0.

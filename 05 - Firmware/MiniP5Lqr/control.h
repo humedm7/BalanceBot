@@ -35,8 +35,10 @@ struct Estimator {
     bool initialized = false;
 
     void sample(const Profile &p, float dt, float axial, float vertical,
-                float norm, float rate, float accelTau = 1.5f, float rateHz = 13.f) {
+                float norm, float rate, float accelTau = 1.5f, float rateHz = 13.f,
+                bool accelUsable = true) {
         if (!initialized) {
+            if (!accelUsable) return;
             theta = atan2f(-axial, vertical);
             q = gyro = rate;
             lag = p.trimLag;
@@ -48,7 +50,7 @@ struct Estimator {
         const float corrected = axial - (.75f * accel + .55f * p.imuZ * qDot) / kGravity;
         const float angle = atan2f(-corrected, vertical);
         const float innovation = remainderf(angle - prediction, 6.28318530718f);
-        const float trust = clamp((.16f - fabsf(norm - 1.f)) / .12f, 0.f, 1.f);
+        const float trust = accelUsable ? clamp((.16f - fabsf(norm - 1.f)) / .12f, 0.f, 1.f) : 0.f;
         theta = prediction + trust * (-expm1f(-dt / accelTau)) * clamp(innovation, -.1f, .1f);
         q += (-expm1f(-6.28318530718f * rateHz * dt)) * (rate - q);
         const float s = p.cx * cosf(theta) + p.cz * sinf(theta);

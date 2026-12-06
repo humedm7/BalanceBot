@@ -6,10 +6,10 @@ namespace balancebot {
 
 struct DriveReference {
     static constexpr int64_t kCommandTimeoutUs = 300000;
-    static constexpr float kLinearSpeed = .10f;
-    static constexpr float kLinearAcceleration = .20f;
-    static constexpr float kLinearJerk = .75f;
-    static constexpr float kTimeoutDeceleration = .25f;
+    static constexpr float kLinearSpeed = .13f;
+    static constexpr float kLinearAcceleration = .23f;
+    static constexpr float kLinearJerk = .80f;
+    static constexpr float kTimeoutDeceleration = .30f;
     static constexpr float kTurnShaftSpeed = 1.5f;
     static constexpr float kTurnShaftAcceleration = 6.f;
 
