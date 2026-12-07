@@ -13,3 +13,9 @@ Capture the wheel marks and a fixed distance reference in the video. Use the ini
 1. Start with a gentle hand release near upright. Compare pitch recovery, rate, estimated travel and actual travel before changing gains.
 2. If the wheels drive away from the lean, check mounted pitch sign and the two physical forward DIR levels before retuning. Compare the wheel marks with STEP counts to distinguish missed motion or slip from a position-estimate error.
 3. Once small releases are repeatable, test small pushes and position hold on the same surface. Track return to the target, peak pitch and any control or sensor faults. Treat [floor self-righting](../../04%20-%20Simulation/results/README.md#experimental-floor-self-right) as a separate future experiment.
+
+## Published recordings and results
+
+- [Run 4afac758 live telemetry CSV](../../BalanceBot%20Run%204afac758%20-%20live%20telemetry.csv)
+- [Disturbance comparison plot](BalanceBot%20disturbance%20comparison.png)
+- [Floor-start probe summary](Floor%20Probe%202026-12-05T070851Z/README.md)
