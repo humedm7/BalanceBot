@@ -1,7 +1,9 @@
 import { axes, stick } from "./remote_protocol.mjs";
+import {siteApi} from "./site-transport.mjs";
 
 const $ = (id) => document.getElementById(id);
 const embedded = window.parent !== window;
+const hosted = document.querySelector('meta[name="balancebot-hosted"]') !== null;
 if (embedded) document.body.classList.add("dashboard-embedded");
 const keys = new Set();
 const arrows = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
@@ -61,6 +63,7 @@ $("stop").addEventListener("click", release);
 async function api(path, payload) {
   const options = payload ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)} : undefined;
   if (embedded && parent.balancebotApi) return parent.balancebotApi(path, options);
+  if (hosted) return siteApi(path, options);
   const response = await fetch(path,options);
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);

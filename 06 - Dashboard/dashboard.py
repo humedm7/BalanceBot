@@ -40,6 +40,7 @@ ASSETS = {
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/remote": ("remote.html", "text/html; charset=utf-8"),
+    "/theme.css": ("theme.css", "text/css; charset=utf-8"),
     "/remote.css": ("remote.css", "text/css; charset=utf-8"),
     "/remote.mjs": ("remote.mjs", "text/javascript; charset=utf-8"),
     "/remote_protocol.mjs": ("remote_protocol.mjs", "text/javascript; charset=utf-8"),

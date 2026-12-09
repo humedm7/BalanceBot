@@ -84,7 +84,8 @@ export default {
       try { return await handleRuns(req, env, pathname); }
       catch { return json({error:"Shared run storage is temporarily unavailable"}, 503); }
     }
-    const path = pathname === "/" ? "/index.html" : pathname === "/simulator/" ? "/simulator/index.html" : pathname;
+    const aliases = {"/": "/index.html", "/remote": "/remote.html", "/simulator/": "/simulator/index.html"};
+    const path = Object.hasOwn(aliases, pathname) ? aliases[pathname] : pathname;
     if (!["GET", "HEAD"].includes(req.method) || !Object.hasOwn(assets, path)) return new Response("Not found", {status:404});
     const [type, encoded] = assets[path];
     const compressed = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));

@@ -13,11 +13,12 @@ web = dist / "client"
 if dist.exists():
     rmtree(dist)
 web.mkdir(parents=True)
-for filename in ("style.css", "app.js", "remote.html", "remote.css", "remote.mjs",
+for filename in ("theme.css", "style.css", "app.js", "remote.css", "remote.mjs",
                  "remote_protocol.mjs", "recording.mjs", "site-transport.mjs"):
     copy2(assets / filename, web / filename)
-html = (assets / "index.html").read_text()
-(web / "index.html").write_text(html.replace("<head>", '<head>\n<meta name="balancebot-hosted" content="true">', 1))
+for filename in ("index.html", "remote.html"):
+    html = (assets / filename).read_text()
+    (web / filename).write_text(html.replace("<head>", '<head>\n<meta name="balancebot-hosted" content="true">', 1))
 sim_dist = web / "simulator"
 sim_dist.mkdir()
 for filename in ("model.html", "index.html", "app.js", "worker.js", "style.css", "engine.zip",

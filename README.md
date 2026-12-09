@@ -5,7 +5,7 @@ The assembled MINI P5 uses the Mid battery position, two 17HS19-2004S1 steppers,
 - [01 · Hardware](01%20-%20Hardware/README.md) is the source of truth for the stepper-driven build's bill of materials, installed CAD, dimensions, and reference files. [Battery holder print ZIP](01%20-%20Hardware/Chassis/BalanceBot-MINI-P5-Battery-Holders-Print.zip) · [3D assembly viewer](01%20-%20Hardware/CAD/BalanceBot-Assembly-Viewer.html)
 - [02 · Circuit](02%20-%20Circuit/README.md) contains the full wiring diagram, carrier settings and DIS reset check.
 - [03 · Bench tests](03%20-%20Bench%20Tests/README.md) contains commissioning, diagnostic scripts and dated measurements.
-- [04 · Simulation](04%20-%20Simulation/README.md) covers the live PD and LQR simulator, startup, motor assumptions and qualification results.
+- [04 · Simulation](04%20-%20Simulation/README.md) covers the assembled Mid LQR baseline, comparison with PD, startup scenarios and qualification results.
 - [05 · Firmware](05%20-%20Firmware/README.md) contains the C++ controller, [assembled robot config](05%20-%20Firmware/MiniP5Lqr/robot_config.h), and the [flat-to-upright start sequence](05%20-%20Firmware/README.md#3-start-standalone-balancing).
 - [06 · BalanceBot Dashboard](06%20-%20Dashboard/README.md) covers live USB and Bluetooth monitoring, the simulator, remote control, and shared run replay. [Mac launcher](06%20-%20Dashboard/Open%20BalanceBot%20Dashboard.command)
 

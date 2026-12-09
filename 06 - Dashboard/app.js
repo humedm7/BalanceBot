@@ -123,6 +123,20 @@ function updateTransfers() {
   }));
 }
 
+for (const frame of document.querySelectorAll("#tool-view iframe")) {
+  let observer;
+  frame.addEventListener("load", () => {
+    observer?.disconnect();
+    const page = frame.contentDocument?.querySelector("main");
+    if (!page) return;
+    observer = new ResizeObserver(() => {
+      const height = Math.ceil(page.getBoundingClientRect().bottom + frame.contentWindow.scrollY);
+      if (height > 0) frame.height = String(height);
+    });
+    observer.observe(page);
+  });
+}
+
 function updateStatus() {
   const kind = mode();
   const history = pageRuns();
@@ -130,7 +144,7 @@ function updateStatus() {
   $("tool-view").hidden = !view;
   for (const [name, src] of [["remote", "/remote"], ["simulator", "/simulator/index.html"]]) {
     const frame = $(`tools-${name}`);
-    if (view === name && !frame.getAttribute("src")) frame.src = hosted && name === "remote" ? "/remote.html" : src;
+    if (view === name && !frame.getAttribute("src")) frame.src = src;
     if (!frame.hidden && view !== name && name === "remote") frame.contentWindow?.postMessage("balancebot-release", location.origin);
     const enteringRemote = frame.hidden && view === name && name === "remote";
     frame.hidden = view !== name;
@@ -154,6 +168,8 @@ function updateStatus() {
   $("subtitle").hidden = !subtitle;
   const source = $("source");
   const connected = board.kind === "live" || board.kind === "micropython";
+  source.hidden = Boolean(view);
+  $("connect").hidden = Boolean(view);
   source.className = `pill ${replay ? "replay" : kind === "demo" && !history ? "demo" : connected ? "live" : ""}`;
   const label = replay ? (replay.kind === "demo" ? "Demo replay" : "Saved replay") : history ?
     (connected ? (board.transport === "bluetooth" ? "Bluetooth connected" : "USB connected") : "Local files") :

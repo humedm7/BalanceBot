@@ -14,7 +14,7 @@ The single header goes through the **middle-right vertical slot**, viewed from o
 
 The header pin order is `VCC`, `GND`, `SCL`, `SDA`, `XDA`, `XCL`, `AD0`, `INT`. Check the markings on the fitted board. With `AD0` low, the expected I²C address is `0x68`. With `AD0` high it is `0x69`. Register `WHO_AM_I` (`0x75`) should return `0x68` at either address. The temperature conversion is `TEMP_OUT / 340 + 36.53` °C with signed 16-bit `TEMP_OUT`. [MPU-6050 register map](https://dfimg.dfrobot.com/enshop/image/data/SEN0142/RM-MPU-6000A.pdf)
 
-The assembled controller uses 200 Hz, ±2 g and ±250 °/s with DLPF setting 2. The mounted calibration records the sensor-to-chassis axes and bias. [Assembled calibration](../../../03%20-%20Bench%20Tests/Commissioning/2026-12-04T231241492850Z/measurements.json)
+The balance firmware uses 200 Hz, ±4 g and ±250 °/s with DLPF setting 2. The commissioning capture used ±2 g. The mounted calibration records the sensor-to-chassis axes and bias. [Assembled calibration](../../../03%20-%20Bench%20Tests/Commissioning/2026-12-04T231241492850Z/measurements.json)
 
 - [Installed STEP with pins](CAD/installed.step)
 - [Supplied GY-521 source STEP](References/GY-521_MPU6050%20Accelerometer.step)

@@ -1,6 +1,6 @@
 # MINI P5 simulation
 
-Run the simulator locally using the commands below to load the HW-123 assembly and model. It compares **PD balance** with **LQR balance and position hold** using the same nonlinear plant and sampled sensor model. The viewer animates the current CAD assembly from the solver's axle height, body pitch and individual wheel angles. The live simulator starts from tilt release, supported startup or an experimental floor self-right attempt. You can push the robot or switch controllers while it is running.
+Run the simulator locally using the commands below to load the HW-123 assembly and model. It compares **PD balance** with **LQR balance and position hold** using the same nonlinear plant and sampled sensor model. The viewer offers an interactive 3D view and an animated CAD side view that also works without WebGL. It animates the current CAD assembly from the solver's axle height, body pitch and individual wheel angles. The live simulator starts from tilt release, supported startup or an experimental floor self-right attempt. You can push the robot or switch controllers while it is running.
 
 - [Controller design and dynamics](MODEL.md) · [Motor drive and torque assumptions](MODEL.md#motor-drive-and-torque)
 - [Simulation qualification](results/README.md) and [complete case data](results/qualification.json)
@@ -38,9 +38,9 @@ The [CAD extraction](tools/extract_cad.py) reads the chassis mass property from 
 | Motors and drive | Two 17HS19-2004S1 steppers with Rev C MP6500 carriers, 1.5 A/phase nominal, 1/8 microstep and 1,600 STEP pulses per revolution. The simulator distinguishes emitted STEP pulses, commanded motion and physical rotation. |
 | Supply and winding | 11 V before modeled sag, based on about 11 V reported at the powered PSC boards at idle. Use 1.6 Ω and 3 mH nominal. Resistance stress reaches the conditional 1.4 Ω bench estimate. Loaded pack impedance, loaded torque and protection thresholds remain model assumptions. |
 | Wheels and contact | The nominal 90 mm tire diameter sets the 45 mm rolling radius. Contact can slip. Positive pitch tips the top toward forward X. The motors have separate STEP histories and react against the chassis. A planar model omits steering, cross-slope and single-wheel impacts. |
-| Inertial sensor | Commissioned MPU-6050 at 200 Hz, ±250°/s and ±2 g. Gyro sensitivity is 131 counts/(°/s) and acceleration sensitivity is 16,384 counts/g. The model uses projected stationary noise and pitch-axis bias from the accepted capture, with an estimated 4 ms sensor and transport delay. |
+| Inertial sensor | Mounted MPU-6050 at 200 Hz and ±250°/s. The balance model and firmware use ±4 g (8,192 counts/g) and gyro-only pitch updates on clipped accelerometer samples. The model uses projected noise and bias from the ±2 g commissioning capture, with an estimated 4 ms sensor and transport delay. |
 | Control and position | The firmware and simulation use a 5 ms control period and the same 2,400 STEP/s command bound. LQR uses emitted STEP counts, motor command history and IMU attitude for odometry. Slip and phase loss can cause true position to diverge. |
-| Startup | Supported startup models a pre-arm hold near upright. The hardware firmware uses the saved bench calibration and engages after the chassis is held flat and then lifted to upright. |
+| Startup | Supported startup approximates the release from a supported upright pose. The hardware firmware uses saved bench calibration and engages after a flat hold and manual lift. |
 
 [Hardware and CAD](../01%20-%20Hardware/README.md) · [Rev C circuit](../02%20-%20Circuit/README.md) · [Two-wheel power and motion measurements](../03%20-%20Bench%20Tests/Stepper%20Signals/2026-11-30-two-wheel-powered-bench/README.md) · [MPU-6050 specifications and sources](../01%20-%20Hardware/Components/imu/README.md)
 
@@ -57,7 +57,7 @@ python tools/build_site.py
 python -m http.server 8754 --directory site/dist
 ```
 
-Open [localhost:8754](http://localhost:8754). The build generates the LQR gains and floor resting poses from the Python model. The browser loads Pyodide and NumPy once per tab and uses those constants while advancing the same solver used by the command line. Run `python tools/check_live.py` to check the streaming behavior and its agreement with the batch solver.
+Open [localhost:8754](http://localhost:8754). The build checks the firmware profile against the Python model before bundling the LQR gains and floor resting poses. The browser exercises stationary balance and disturbance rejection in one plane. The firmware remote verification exercises the forward and reverse ramp against the planar model. The browser loads Pyodide and NumPy once per tab and uses those constants while advancing the same solver used by the command line. Run `python tools/check_live.py` to check the streaming behavior and its agreement with the batch solver.
 
 ```sh
 cd engine

@@ -28,7 +28,7 @@
           <fieldset>
             <legend>Controller</legend>
             <label class="choice"><input type="radio" name="controller" value="PD"><span><strong>PD balance</strong></span></label>
-            <label class="choice"><input type="radio" name="controller" value="LQR" checked><span><strong>LQR position hold</strong></span></label>
+            <label class="choice"><input type="radio" name="controller" value="LQR" checked><span><strong>LQR position hold</strong><small>Assembled controller</small></span></label>
           </fieldset>
           <fieldset class="disturbance">
             <legend>Disturbance</legend>
@@ -94,6 +94,7 @@
             <span id="live-state" class="live-state" role="status">Ready</span>
             <output id="time" aria-label="Simulation time">0.00 s</output>
           </div>
+          <p id="engine-error" class="engine-error" role="alert" hidden></p>
           <div id="scene">
             <span id="phase" class="phase" hidden></span>
             <span class="scene-hint">Drag to orbit · Scroll to zoom</span>
@@ -116,7 +117,7 @@
         </section>
       </div>
     </div>
-    <footer>Model uses the installed assembly, Rev C driver settings and nominal MPU-6050 inputs. Mounted IMU behavior, loaded torque and floor grip still require hardware verification.</footer>
+    <footer>MINI P5 · Rev C drive · MPU-6050 · Firmware profile {{PROFILE_ID}}. The model assumes nominal loaded torque and floor grip.</footer>
   </main>
   <script type="application/json" id="initial-state">{{INITIAL_STATE}}</script>
   <script type="module" src="./app.js"></script>

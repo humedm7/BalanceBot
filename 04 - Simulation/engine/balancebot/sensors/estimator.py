@@ -6,7 +6,7 @@ from math import atan2, cos, exp, hypot, pi, radians, sin
 from ..config import G, IMU_STALE_S
 from ..dynamics.planar import levers
 from ..numerics import clamp
-from .imu import ACCEL_SCALE
+from .imu import ACCEL_CLIP_G, ACCEL_SCALE
 
 
 @dataclass(slots=True)
@@ -95,7 +95,10 @@ class Estimator:
             gyro = radians(gy*c.gyro_scale_dps-self.bias)
             mount = radians(c.imu_mount_deg+c.imu_offset_deg)
             measured = atan2(-axial, vertical)-mount+p.slope
+            clipped = max(abs(axial), abs(lateral), abs(vertical)) >= ACCEL_CLIP_G
             if self.last_time is None:
+                if clipped:
+                    continue
                 self.theta, self.initial_angle, self.q = measured, measured, gyro
                 self.rate_notch.update(gyro, 0.)
             else:
@@ -108,7 +111,7 @@ class Estimator:
                 angle = atan2(-corrected_axial, vertical)-mount+p.slope
                 self.innovation = (angle-predicted+pi)%(2*pi)-pi
                 confidence = clamp((.16-abs(hypot(axial, lateral, vertical)-1.))/.12, 0., 1.)
-                trust = confidence*(1.-exp(-dt/c.filter_tau)) if c.filter == "Complementary" else 0.
+                trust = confidence*(1.-exp(-dt/c.filter_tau)) if c.filter == "Complementary" and not clipped else 0.
                 self.theta = predicted + trust*clamp(self.innovation, -.1, .1)
                 cutoff = c.pid_rate_cutoff if c.controller == "PD" else c.rate_cutoff
                 gain = 1.-exp(-2*pi*cutoff*dt)

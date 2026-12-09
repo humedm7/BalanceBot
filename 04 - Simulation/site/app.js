@@ -8,7 +8,7 @@ const PLOT_SECONDS = 12;
 const CSV_SECONDS = 120;
 const settings = $("settings");
 const scenario = $("scenario");
-let worker, stage, currentRun, latest, display, history = [];
+let worker, stage, sideStage, currentRun, latest, display, history = [];
 let revision = 0, prepared = false, playback = "ready", resetTimer;
 let drawAt = 0, chartAt = 0;
 
@@ -21,11 +21,136 @@ function displayOptions() {
   $("floor-grip").disabled = !floor;
 }
 
+let meshRequest;
+
+function robotParts() {
+  meshRequest ??= (async () => {
+    const response = await fetch(new URL("./robot.json.gz", import.meta.url));
+    if (!response.ok) throw new Error("Assembly mesh unavailable");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const compressed = bytes[0] === 0x1f && bytes[1] === 0x8b;
+    const body = new Response(bytes);
+    return compressed
+      ? await new Response(body.body.pipeThrough(new DecompressionStream("gzip"))).json()
+      : await body.json();
+  })();
+  return meshRequest;
+}
+
+class SideStage {
+  constructor(container) {
+    this.container = container;
+    this.canvas = document.createElement("canvas");
+    this.canvas.setAttribute("aria-label", "Animated side view of the MINI P5 assembly");
+    this.context = this.canvas.getContext("2d");
+    this.body = document.createElement("canvas");
+    this.body.width = 420;
+    this.body.height = 438;
+    this.dirty = true;
+    container.append(this.canvas);
+    new ResizeObserver(() => { this.dirty = true; }).observe(container);
+  }
+
+  async load() {
+    this.parts = (await robotParts()).filter(part => !/^(Left|Right)Wheel/.test(part.id))
+      .sort((a, b) => a.center[2] - b.center[2]);
+    this.rebuild();
+  }
+
+  select(battery) {
+    if (battery === this.battery) return;
+    this.battery = battery;
+    this.rebuild();
+  }
+
+  rebuild() {
+    if (!this.parts || !this.battery) return;
+    const ctx = this.body.getContext("2d");
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,this.body.width,this.body.height);
+    ctx.setTransform(2,0,0,-2,210,402);
+    for (const part of this.parts) {
+      if (part.variant && (part.variant === "high") !== (this.battery === "high")) continue;
+      const [cx, cy] = part.center;
+      const y = cy + (part.moving ? HEIGHTS[this.battery]*1000 : 0);
+      const {v, f} = part;
+      ctx.beginPath();
+      for (let i=0; i<f.length; i+=3) {
+        const a=f[i]*3, b=f[i+1]*3, c=f[i+2]*3;
+        // Project one face of each solid so shared triangles fill without seams.
+        if ((v[b]-v[a])*(v[c+1]-v[a+1]) <= (v[b+1]-v[a+1])*(v[c]-v[a])) continue;
+        ctx.moveTo(cx+v[a],y+v[a+1]);
+        ctx.lineTo(cx+v[b],y+v[b+1]);
+        ctx.lineTo(cx+v[c],y+v[c+1]);
+        ctx.closePath();
+      }
+      ctx.fillStyle = part.color;
+      ctx.fill();
+    }
+    this.dirty = true;
+  }
+
+  pose(sample) {
+    this.sample = sample;
+    this.dirty = true;
+  }
+
+  render() {
+    if (!this.dirty || !this.sample || this.canvas.hidden) return;
+    const {clientWidth:w,clientHeight:h} = this.container;
+    if (!w || !h) return;
+    const dpr = Math.min(devicePixelRatio,2);
+    const dw = Math.round(w*dpr), dh = Math.round(h*dpr);
+    if (this.canvas.width !== dw || this.canvas.height !== dh) {
+      this.canvas.width = dw;
+      this.canvas.height = dh;
+    }
+    const ctx = this.context, r = this.sample;
+    const scale = Math.min(w/.42,h/.32), ground = h*.81;
+    const center = w/2, x = center + Math.max(-.11,Math.min(.11,r.x)) * scale * .5;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = "#213944";
+    ctx.fillRect(0,ground,w,h-ground);
+    ctx.strokeStyle = "#557583";
+    ctx.beginPath(); ctx.moveTo(0,ground); ctx.lineTo(w,ground); ctx.stroke();
+    if (r.x_ref != null) {
+      const reference = x + (r.x_ref-r.x)*scale;
+      ctx.fillStyle = "#76ead0";
+      ctx.fillRect(reference-10,ground+5,20,3);
+    }
+    ctx.save();
+    ctx.translate(x,ground-r.z*scale);
+    ctx.rotate(r.pitch*RAD);
+    ctx.drawImage(this.body,-.105*scale,-.201*scale,.210*scale,.219*scale);
+    ctx.restore();
+    ctx.save();
+    ctx.translate(x,ground-r.z*scale);
+    ctx.rotate(r.r_absolute*RAD);
+    const radius = .045*scale;
+    ctx.beginPath();
+    ctx.arc(0,0,radius,0,2*Math.PI);
+    ctx.fillStyle = "#20292d";
+    ctx.fill();
+    ctx.strokeStyle = "#78919a";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0,0,radius*.63,0,2*Math.PI);
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-radius*.88);
+    ctx.strokeStyle = "#76ead0";
+    ctx.stroke();
+    ctx.restore();
+    this.dirty = false;
+  }
+}
+
 class Stage {
   constructor(container) {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color("#22374b");
-    this.scene.fog = new THREE.Fog("#22374b", 1.2, 4);
+    this.scene.background = new THREE.Color("#182b36");
+    this.scene.fog = new THREE.Fog("#182b36", 1.2, 4);
     this.camera = new THREE.PerspectiveCamera(38, 1, .012, 15);
     this.renderer = new THREE.WebGLRenderer({antialias: true, alpha: false});
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
@@ -90,8 +215,12 @@ class Stage {
     this.setView(false);
     const resize = () => {
       const w = container.clientWidth, h = container.clientHeight;
+      if (!w || !h) return;
+      const previous = this.framingDistance();
       this.renderer.setSize(w, h, false);
-      this.camera.aspect = w / Math.max(h,1);
+      this.camera.aspect = w / h;
+      this.camera.position.sub(this.orbit.target)
+        .multiplyScalar(this.framingDistance() / previous).add(this.orbit.target);
       this.camera.updateProjectionMatrix();
       this.dirty = true;
       this.render();
@@ -101,14 +230,7 @@ class Stage {
   }
 
   async load() {
-    const response = await fetch(new URL("./robot.json.gz", import.meta.url));
-    if (!response.ok) throw new Error("Assembly mesh unavailable");
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    const compressed = bytes[0] === 0x1f && bytes[1] === 0x8b;
-    const body = new Response(bytes);
-    const parts = compressed
-      ? await new Response(body.body.pipeThrough(new DecompressionStream("gzip"))).json()
-      : await body.json();
+    const parts = await robotParts();
     for (const part of parts) {
       const [cx, cy, cz] = part.center;
       const shape = new THREE.BufferGeometry();
@@ -163,10 +285,17 @@ class Stage {
     }
   }
 
+  framingDistance() {
+    const vertical = this.camera.fov * RAD / 2;
+    const horizontal = Math.atan(Math.tan(vertical) * this.camera.aspect);
+    return .195 / Math.sin(Math.min(vertical, horizontal));
+  }
+
   setView(side) {
     this.dirty = true;
     this.orbit.target.set(this.x, .108, 0);
-    this.camera.position.set(this.x + (side ? 0 : .38), side ? .108 : .265, side ? .62 : .51);
+    const direction = new THREE.Vector3(side ? 0 : .38, side ? 0 : .157, .51);
+    this.camera.position.copy(this.orbit.target).add(direction.setLength(this.framingDistance()));
     this.orbit.enableRotate = !side;
     document.querySelector(".scene-hint").textContent = side ? "Scroll to zoom" : "Drag to orbit · Scroll to zoom";
     this.orbit.update();
@@ -201,6 +330,7 @@ class Stage {
   }
 
   render() {
+    if (this.renderer.domElement.hidden) return;
     const moved = this.orbit.update();
     if (moved || this.dirty) this.renderer.render(this.scene,this.camera);
     this.dirty = false;
@@ -240,8 +370,11 @@ class Plot {
         high = Math.max(high,row[key]*this.scale);
       }
     }
-    const center = recent.length ? (low+high)/2 : 0;
-    const range = recent.length ? Math.max((high-low)*.58,1) : 1;
+    const hasValues = Number.isFinite(low);
+    const center = hasValues ? (low+high)/2 : 0;
+    const range = hasValues ? Math.max((high-low)*.58,1) : 1;
+    const theme = getComputedStyle(this.canvas);
+    const color = name => theme.getPropertyValue(name).trim();
     const x = t => left+(right-left)*(t-start)/span;
     const y = v => bottom-(bottom-top)*(v-center+range)/(2*range);
     c.setTransform(dpi,0,0,dpi,0,0);
@@ -250,10 +383,10 @@ class Plot {
     c.lineWidth = 1;
     for (let i=0; i<=3; i++) {
       const pos = bottom-i*(bottom-top)/3;
-      c.fillStyle = "#53697f";
+      c.fillStyle = color("--muted");
       c.textAlign = "right";
       c.fillText((center-range+i*2*range/3).toFixed(range < 3 ? 1 : 0),left-5,pos+3);
-      c.strokeStyle = "#dce6ef";
+      c.strokeStyle = color("--line");
       c.beginPath(); c.moveTo(left,pos); c.lineTo(right,pos); c.stroke();
     }
     c.textAlign = "center";
@@ -263,7 +396,7 @@ class Plot {
     }
     for (let i=this.series.length-1; i>=0; i--) {
       const key = this.series[i];
-      c.strokeStyle = ["#135b90","#087f78","#8a697b"][i];
+      c.strokeStyle = color(["--plot-motion","--plot-estimate","--plot-reference"][i]);
       c.lineWidth = [2,1.25,1][i];
       c.setLineDash([[],[4,4],[3,3]][i]);
       c.beginPath();
@@ -290,7 +423,7 @@ const pushButtons = [$("push-back"), $("push-forward")];
 function send(type, data = {}) { worker?.postMessage({revision,type,...data}); }
 
 function syncControls() {
-  const active = playback === "playing" && !document.hidden;
+  const active = playback === "playing" && !document.hidden && !window.frameElement?.hidden;
   $("play").disabled = ["starting","playing","pausing"].includes(playback);
   $("pause").disabled = !active;
   for (const button of pushButtons) button.disabled = !active || latest?.phase !== "Balancing";
@@ -324,6 +457,8 @@ function fail(message) {
   prepared = false;
   playback = "error";
   status.title = message;
+  $("engine-error").textContent = message;
+  $("engine-error").hidden = false;
   worker?.terminate();
   worker = null;
   syncControls();
@@ -333,6 +468,7 @@ function setPose(data) {
   currentRun = data;
   latest = data.sample;
   stage?.select(data.battery);
+  sideStage?.select(data.battery);
   $("view-subtitle").textContent = capitalize(data.battery)+" mount · "+data.mass_kg.toFixed(3)+" kg";
   drawSample();
 }
@@ -382,6 +518,7 @@ function restart({play = false, keepPreview = false, delay = 0} = {}) {
   prepared = false;
   playback = play ? "starting" : "ready";
   status.removeAttribute("title");
+  $("engine-error").hidden = true;
   history = [];
   $("download").disabled = true;
   if (!keepPreview) {
@@ -432,6 +569,7 @@ function drawSample() {
   $("m-mass").textContent = latest.voltage.toFixed(2)+" V";
   $("result-note").textContent = latest.phase_losses+" phase losses · "+(latest.slip ? "Tire slip" : "No slip detected");
   stage?.pose(latest);
+  sideStage?.pose(latest);
   display = latest;
 }
 
@@ -445,6 +583,7 @@ function tick(time) {
     chartAt = time;
   }
   stage?.render();
+  sideStage?.render();
   requestAnimationFrame(tick);
 }
 
@@ -473,12 +612,30 @@ $("pause").addEventListener("click", () => {
 $("reset").addEventListener("click", () => {
   if (settings.reportValidity()) restart();
 });
-document.addEventListener("visibilitychange", () => {
-  if (playback === "playing") send(document.hidden ? "pause" : "resume");
+function updateVisibility() {
+  const hidden = document.hidden || window.frameElement?.hidden;
+  if (playback === "playing") send(hidden ? "pause" : "resume");
   syncControls();
+}
+
+document.addEventListener("visibilitychange", updateVisibility);
+if (window.frameElement) {
+  new MutationObserver(updateVisibility).observe(window.frameElement, {attributes:true, attributeFilter:["hidden"]});
+}
+function showSide(side) {
+  sideStage.canvas.hidden = !side;
+  if (stage) stage.renderer.domElement.hidden = side;
+  $("orbit").setAttribute("aria-pressed", String(!side));
+  $("sideview").setAttribute("aria-pressed", String(side));
+  document.querySelector(".scene-hint").hidden = side;
+  sideStage.dirty = true;
+}
+
+$("orbit").addEventListener("click", () => {
+  showSide(false);
+  stage.setView(false);
 });
-$("orbit").addEventListener("click", () => stage?.setView(false));
-$("sideview").addEventListener("click", () => stage?.setView(true));
+$("sideview").addEventListener("click", () => showSide(true));
 $("download").addEventListener("click", () => {
   if (!history.length) return;
   const keys = Object.keys(history[0]);
@@ -494,13 +651,21 @@ displayOptions();
 if (matchMedia("(max-width:650px)").matches) startConfig.open = false;
 setPose(JSON.parse($("initial-state").textContent));
 restart({keepPreview:true});
+const scene = $("scene");
+sideStage = new SideStage(scene);
+sideStage.select(currentRun.battery);
+sideStage.pose(latest);
+sideStage.load().catch(error => showSceneError(error.message));
 try {
-  stage = new Stage($("scene"));
+  stage = new Stage(scene);
   stage.load().then(() => {
     if (latest) stage.pose(latest);
   }).catch(error => showSceneError(error.message));
+  showSide(false);
 } catch {
-  showSceneError("3D rendering requires WebGL. Live plots and CSV are available below.");
+  $("orbit").disabled = true;
+  $("orbit").title = "3D requires WebGL";
+  showSide(true);
 }
 function showSceneError(message) {
   const notice = document.createElement("span");

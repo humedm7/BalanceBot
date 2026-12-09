@@ -120,6 +120,8 @@ def run_steps(c=None, *, live=None, drive_reference=None):
                                        ref_accel=reference.a)
             if estimate.age >= IMU_STALE_S:
                 cause = "sensor timeout"
+            if abs(estimate.theta - model.trim) >= radians(FALL_DEG):
+                cause = cause or "fall"
             if drive.tripped:
                 cause = cause or "battery protection cutoff"
             if action.status.startswith("LQR fallback") and "solver fallback" not in faults:
@@ -190,8 +192,6 @@ def run_steps(c=None, *, live=None, drive_reference=None):
             st, ct = sin(state.theta), cos(state.theta)
             if min(p.radius-x*st+z*ct for x, z in hull) <= 0.:
                 cause = "P5 frame impact"
-        if abs(state.theta-p.trim) > radians(FALL_DEG) and not cause:
-            cause = "fall"
         if cause:
             endpoint = index+1
     trace = {key: np.array([row[key] for row in rows]) for key in rows[0]}

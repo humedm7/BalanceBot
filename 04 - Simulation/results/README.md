@@ -1,6 +1,6 @@
 # Assembled MINI P5 controller qualification
 
-The model uses the accepted Mid calibration, a +2° trim inferred from the assembled balance point, and the firmware’s 2,400 STEP/s upright command bound. The results are simulation evidence. The powered USB trials captured before this retune ended in falls.
+The model uses the accepted Mid calibration, a +2° trim inferred from the assembled balance point, and the firmware’s 2,400 STEP/s upright command bound. These archived simulation results used the earlier ±2 g sensor model. See the [powered USB trial summary](../../03%20-%20Bench%20Tests/Balance%20Tuning/USB%20Trials/README.md) for the later hands-free balance run.
 
 ## Controller selection
 

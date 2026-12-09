@@ -1,6 +1,7 @@
 """Bundle the static site and the same Python source used for qualification."""
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -31,7 +32,7 @@ def build_initial_conditions():
     return json.dumps({"lqr": gains, "rest": rest}, separators=(",", ":")), LiveSession({}).initial_json()
 
 
-def validation_page(data):
+def validation_page(data, profile_id):
     from balancebot.config import Config, geometry
 
     cad_mass = geometry()["positions"]["mid"]["assembly_mass_kg"]
@@ -55,8 +56,8 @@ def validation_page(data):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Model and validation | BalanceBot</title><link rel="stylesheet" href="./style.css"></head>
 <body><header class="header"><div class="header-inner"><span class="brand">BalanceBot <span>MINI P5</span></span></div></header>
-<main><div class="introduction"><div><h1>Model and validation</h1><p>Revised 90 mm MINI P5 assembly and Rev C drive</p></div>
-<a class="notes-link" href="./">← Simulator</a></div>
+<main><div class="introduction"><div><h1>Model and validation</h1><p>90 mm MINI P5 assembly · Rev C drive</p></div>
+<a class="notes-link" href="./">Simulator</a></div>
 <article class="panel">
 <h2>Plant and mass</h2>
 <p>The time-domain model solves coupled axle and body dynamics with two wheels, motor reaction torque, contact, quantized STEP/DIR, winding current and supply sag. The sensor model uses the assembled MPU-6050 range, recorded stationary noise and measured bias with an estimated transport delay. The Mid model uses the assembled +2° balance trim. The 3D view uses the assembly with the HW-123 in the middle-right vertical slot.</p>
@@ -65,19 +66,24 @@ def validation_page(data):
 <tbody>{design}</tbody></table></div>
 <p>¹ Largest modulus after removing PD's neutral translation mode. Both results use the 200 Hz nominal sampled model.</p>
 <h2>Controller design</h2>
+<p>The default Mid mount and +2° trim match the assembled LQR configuration. The browser uses the same generated gains and command bounds as firmware profile <code>{profile_id}</code>. The MPU-6050 uses ±4 g and the filter uses gyro integration on clipped accelerometer samples.</p>
 <p>PD uses proportional pitch error and gyro rate to command relative shaft acceleration. LQR solves the discrete Riccati equation for an actuator-aware model, penalizes acceleration changes, and feeds back pitch, rate, and STEP-count odometry. Position truth is used for scoring and animation.</p>
 <h2>Simulation qualification</h2>
-<p>The tables summarize fixed-controller batch runs. The live simulator uses the same dynamics with interactive forces and controller changes. These results are model qualification, not powered hardware acceptance.</p>
+<p>The tables summarize archived fixed-controller batch runs from the earlier ±2 g sensor model. Live runs use the current firmware sensor range and support interactive forces and controller changes.</p>
 <div class="table-scroll"><table><thead><tr><th>Controller</th><th>Case group</th><th>Objective met</th><th>No slip or phase loss</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
 <p>Both objectives require a trailing 0.5 s within 2° of physical trim, pitch-rate RMS at or below 10°/s and instantaneous rate below 30°/s. LQR additionally requires position within 5 cm and 100 ms mean speed at or below 3 cm/s. The paired cases cover three mounts, 0–35 g of installation hardware, tilts, pushes and supported starts.</p>
 <h2>Startup</h2>
-<p>Supported startup in the simulator holds the chassis during stationary IMU calibration, then enables feedback at release. Floor startup models wheel and frame contacts. {floor_captures} of {len(floor)} floor trials reached the estimated pitch capture gate. The additional startup datasets cover ±2° supported release and extended floor runs at several friction values.</p>
+<p>Supported startup holds the chassis before releasing it into balance. The physical robot arms after the flat hold and manual lift. The experimental floor self-right mode models wheel and frame contacts. {floor_captures} of {len(floor)} floor trials reached the estimated pitch capture gate. The additional startup datasets cover ±2° supported release and extended floor runs at several friction values.</p>
 <p><a href="./qualification.json">330-case qualification data</a> · <a href="./small-angle-startup.json">Small-angle startup data</a> · <a href="./floor-launch-retests.json">Floor retest data</a></p>
 </article></main></body></html>
 """
 
 
 def main():
+    firmware = ROOT.parent / "05 - Firmware"
+    subprocess.run([sys.executable, str(firmware / "export_lqr.py"), "--check"], check=True)
+    header = (firmware / "MiniP5Lqr" / "profiles.h").read_text()
+    profile_id = re.search(r'kControllerProfileId\[\] = "([a-f0-9]+)"', header)[1]
     DIST.mkdir(exist_ok=True)
     for name in ("style.css", "worker.js", "robot.json.gz"):
         shutil.copy2(SITE / name, DIST / name)
@@ -96,12 +102,12 @@ def main():
     html = (SITE/"index.html").read_text()
     for name in ("app.js", "style.css"):
         html = html.replace(f"./{name}", f"./{name}?v={fingerprint}")
-    (DIST/"index.html").write_text(html.replace("{{INITIAL_STATE}}", initial))
+    (DIST/"index.html").write_text(html.replace("{{INITIAL_STATE}}", initial).replace("{{PROFILE_ID}}", profile_id))
     (DIST/"example.json").unlink(missing_ok=True)
     results = ROOT/"results"/"qualification.json"
     if results.exists():
         summary = json.loads(results.read_text())
-        (DIST/"model.html").write_text(validation_page(summary))
+        (DIST/"model.html").write_text(validation_page(summary, profile_id))
         for name in ("qualification.json", "small-angle-startup.json", "floor-launch-retests.json"):
             data = results.with_name(name)
             if data.exists():

@@ -9,7 +9,9 @@ import numpy as np
 from ..config import ASSEMBLED, G
 from ..numerics import clamp
 
-ACCEL_SCALE = ASSEMBLED["accel_scale_g"]
+# The commissioning captures used ±2 g; the balance firmware uses ±4 g.
+ACCEL_SCALE = 1 / 8192
+ACCEL_CLIP_G = 3.99
 # DLPF_CFG=2 bandwidths used to shape the measured stationary noise.
 GYRO_BANDWIDTH_HZ = 98.
 ACCEL_BANDWIDTH_HZ = 94.

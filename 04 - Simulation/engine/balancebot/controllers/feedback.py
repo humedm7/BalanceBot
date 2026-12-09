@@ -67,19 +67,20 @@ class Controller:
         # When the field is already nearly stationary, hold the current step.
         # This avoids repeatedly crossing adjacent microstep positions at trim.
         # A tilted or moving robot goes straight back to normal feedback.
+        theta_target = p.trim + lean_per_acceleration(p) * ref_accel
+        pitch_error = estimate.theta - theta_target
         near_position = self.gain is None or (
             abs(estimate.x-reference[0]) < .012 and abs(estimate.v-reference[1]) < .04
             and abs(reference[1]) < .001
         )
-        if (c.quiet_hold and near_position and abs(estimate.theta-p.trim) < radians(.48)
+        if (c.quiet_hold and near_position and abs(pitch_error) < radians(.48)
                 and abs(estimate.q) < radians(8.) and abs(applied_speed) < .47):
-            return ControlSample(-applied_speed/c.control_period, "Hold microstep")
+            return ControlSample(clamp(-applied_speed/c.control_period, -limit, limit), "Hold microstep")
         if self.gain is None:
             accel = c.pid_pitch_kp * (estimate.theta - p.trim) + c.pid_pitch_kd * estimate.q
         else:
             x, v = reference
-            theta_target = p.trim + lean_per_acceleration(p) * ref_accel
-            state = np.array([estimate.x-x, estimate.v-v, estimate.theta-theta_target, estimate.q,
+            state = np.array([estimate.x-x, estimate.v-v, pitch_error, estimate.q,
                               applied_speed-v/p.radius, estimate.lag-self.lag])
             scaled = np.r_[state/STATE_SCALE, previous/INPUT_SCALE]
             accel = previous - INPUT_SCALE * (self.gain @ scaled)
