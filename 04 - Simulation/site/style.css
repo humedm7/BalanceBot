@@ -59,6 +59,7 @@ summary{font-size:.79rem;font-weight:650;color:var(--muted)}
 .disturbance{width:100%;margin-top:16px}
 .push-strength{display:flex;justify-content:space-between;gap:4px;margin:5px 0 0;font-size:.75rem;color:var(--muted)}
 #push-force{width:100%;margin:6px 0 8px;accent-color:var(--blue)}
+.push-guide{margin:0 0 8px;font-size:.75rem}
 .push-actions{display:flex;gap:6px}
 .push-actions button{flex:1;color:var(--blue)}
 .start-config{padding-bottom:0}.start-config>summary{color:var(--ink);font-weight:700}.start-config details{margin-top:10px}

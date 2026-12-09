@@ -27,6 +27,18 @@ class LiveTests(unittest.TestCase):
         self.assertAlmostEqual(rows[-1]["t"], 6.5)
         self.assertFalse(live.finished)
 
+    def test_default_push_recovers_in_both_directions(self):
+        for force in (-.8, .8):
+            with self.subTest(force=force):
+                live = LiveSession({})
+                advance(live, 200)
+                self.assertTrue(live.push(force))
+                tail = advance(live, 900)[-100:]
+                self.assertFalse(live.finished)
+                for row in tail:
+                    self.assertLess(abs(row["x"] - row["x_ref"]), .05)
+                    self.assertLess(abs(row["pitch"] - row["pitch_physical_ref"]), 2.)
+
     def test_push_and_handoff_retain_state(self):
         live = LiveSession({"controller": "LQR", "amount": 2.})
         advance(live, 80)

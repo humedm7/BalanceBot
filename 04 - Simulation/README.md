@@ -11,7 +11,7 @@ Run the simulator locally using the commands below to load the HW-123 assembly a
 
 The physics targets wall-clock pace in the foreground. A slower device may advance the more costly floor contact model below that pace. The initial pose is available while the browser warms the solver. **Play** starts or resumes the run. **Pause** holds the clock and state. **Reset** returns to the selected starting conditions at time zero. Changing a starting condition prepares a fresh run for Play.
 
-The two push buttons apply a 120 ms horizontal force at chassis height. Switch controllers with the radio buttons. Both the drive and the IMU estimate keep their state through the switch. Switching to LQR captures the current estimated axle position as the hold target. A floor launch continues balancing after upright capture. A fall, travel limit or unsuccessful launch stops the run until reset.
+The two push buttons apply a 120 ms horizontal force at chassis height. The default 0.8 N push is a recovery test for the nominal Mid LQR setup. A 2.5 N push can reach the 2,400 STEP/s limit and cause a fall. Switch controllers with the radio buttons. Both the drive and the IMU estimate keep their state through the switch. Switching to LQR captures the current estimated axle position as the hold target. A floor launch continues balancing after upright capture. A fall, travel limit or unsuccessful launch stops the run until reset.
 
 The live plots retain the last 12 seconds. CSV export includes the last two minutes of the current run, including controller changes and applied force.
 
