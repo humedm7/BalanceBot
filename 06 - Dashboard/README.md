@@ -30,7 +30,7 @@ For a new Mac, configure the Site's owner service credential once with `python "
 
 ## Download recordings without opening the dashboard
 
-On the configured Mac, the `com.balancebot.run-sync` login agent downloads missing recordings from the private Site into `03 - Bench Tests/Balance Tuning` in the dedicated checkout. It runs once at login. To refresh during an existing session, run this from the checkout:
+On the configured Mac, the `com.balancebot.run-sync` login agent downloads missing recordings from the private Site into the Mac’s selected Bench Tests folder. It runs once at login. To refresh during an existing session, run this from the checkout:
 
 ```sh
 ~/miniconda3/envs/py313/bin/python -B "06 - Dashboard/cloud_archive.py" --pull "03 - Bench Tests/Balance Tuning"
@@ -61,4 +61,4 @@ The [simulator check](../05%20-%20Firmware/verify_remote.py) uses the production
 
 Choose **Disconnect** in the USB dialog to release the port before commissioning, running other serial tools, or flashing firmware.
 
-Use `--port /dev/cu.usbmodem…` to launch with an explicit port, `--runs DIRECTORY` to point at another controller-run directory, or `--no-open` to start without opening the browser.
+Use `--port /dev/cu.usbmodem…` to launch with an explicit port, `--runs DIRECTORY` to point at another controller-run directory, or `--no-open` to start without opening the browser. The Mac launcher reads an optional absolute run directory from `~/Library/Application Support/BalanceBot/run-directory`.

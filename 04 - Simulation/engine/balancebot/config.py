@@ -81,7 +81,7 @@ class Config:
     bms_peak: float = 6.
     bms_cutoff: float = 8.
     noise: float = 1.
-    gyro_scale_dps: float = ASSEMBLED["gyro_scale_dps"]
+    gyro_scale_dps: float = 1 / 65.5  # Runtime range, distinct from commissioning.
     imu_hz: float = ASSEMBLED["imu_hz"]
     latency: float = .004
     jitter: float = .00012

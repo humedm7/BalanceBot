@@ -25,7 +25,8 @@ constexpr uint8_t kInterruptStatus = 0x3A, kAccelOutput = 0x3B;
 constexpr uint8_t kAccelConfig = 0x1C, kAccelRange4G = 0x08;
 constexpr float kAccelScale = 1.f / 8192.f;
 constexpr float kAccelClipG = 3.99f;
-constexpr float kGyroScale = kRad / 131.f;
+constexpr uint8_t kGyroConfig = 0x1B, kGyroRange500Dps = 0x08;
+constexpr float kGyroScale = kRad / 65.5f;
 constexpr int kStaleUs = kImuStaleUs;
 constexpr int kHeartbeatUs = 750000;
 // Do not squeeze a new STEP burst into the shortened interval after a late frame.
@@ -178,9 +179,9 @@ bool configureImu() {
     uint8_t control = 0;
     if (!readReg(kPowerManagement, &control, 1) || (control & 0x80)) return false;
     initFailure = "FAULT IMU register readback";
-    // 200 Hz, DLPF setting 2, ±250 deg/s and ±4 g for impact headroom.
+    // 200 Hz, DLPF setting 2, ±500 deg/s and ±4 g for impact headroom.
     constexpr uint8_t registers[][2] = {{kPowerManagement, 0x01}, {0x6C, 0},
-        {0x1A, 2}, {0x19, 4}, {0x1B, 0}, {kAccelConfig, kAccelRange4G}, {0x37, 0}, {0x38, 1}};
+        {0x1A, 2}, {0x19, 4}, {kGyroConfig, kGyroRange500Dps}, {kAccelConfig, kAccelRange4G}, {0x37, 0}, {0x38, 1}};
     for (const auto &reg : registers) {
         uint8_t value = 0;
         if (i2c_master_transmit(imu, reg, 2, 3) != ESP_OK ||

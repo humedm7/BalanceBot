@@ -81,6 +81,8 @@ class LiveTests(unittest.TestCase):
         start = LiveSession({**floor, "floor_grip": 1.15})
         advance(start, 320)
         self.assertEqual(start.last["phase"], "Balancing")
+        # Test fall handling with an explicit disturbance after upright capture.
+        self.assertTrue(start.push(6.))
         advance(start, 1000)
         self.assertEqual(start.last["failure"], "Fall")
         self.assertTrue(start.finished)

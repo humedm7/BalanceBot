@@ -10,3 +10,11 @@
 - `split_clamp_hub_front.jpeg` — original `IMG_AB65062C-200C-4E87-9D67-7DE3E019D652.jpeg`
 - `split_clamp_hub_oblique.jpeg` — original `IMG_0BB53CC0-5340-40CD-B89E-BA0E4201804D.jpeg`
 - `assembled_motor_wheel.jpeg` — original `IMG_C1F3E9B4-9FEA-41A7-A980-41BEE91F9587.jpeg`
+
+## Assembled MINI P5, December 10, 2026
+
+- [Three-quarter view](balancebot-assembled-three-quarter.jpeg)
+- [Controller side](balancebot-assembled-controller-side.jpeg)
+- [Driver side](balancebot-assembled-driver-side.jpeg)
+- [Side profile](balancebot-assembled-side.jpeg)
+- [Resting position](balancebot-assembled-resting.jpeg)

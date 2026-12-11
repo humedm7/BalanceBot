@@ -1,0 +1,81 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=.40in,columnsep=.24in]{geometry}
+\usepackage{amsmath,booktabs,graphicx,hyperref,titlesec,microtype,balance}
+\hypersetup{hidelinks}
+\usepackage[font=small,labelfont=bf]{caption}
+\raggedbottom
+\setlength{\parindent}{1em}\setlength{\parskip}{1pt}
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\captionsetup{skip=3pt,hypcap=false}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\title{BalanceBot: Modeling, Optimization, and Closed-Loop Control of a Two-Wheeled Robot}
+\author{Tem Nisaar and Davis Hume\\ CBE 436, Brigham Young University}
+\date{December 7, 2026}
+\begin{document}
+\linespread{0.93}\selectfont
+\twocolumn[\begin{center}
+{\LARGE\normalfont BalanceBot: Modeling, Optimization, and Closed-Loop Control of a\\ Two-Wheeled Robot\par}
+\vspace{5pt}
+{\large Tem Nisaar and Davis Hume\\[3pt] CBE 436, Brigham Young University\par}
+\vspace{3pt}
+{\large December 7, 2026\par}
+\end{center}\vspace{5pt}]
+\begin{abstract}
+We designed, modeled, and built a two-wheeled self-balancing robot. An ESP32-S3 uses IMU feedback to command two stepper motors. We developed a CAD-based nonlinear simulator and compared proportional-derivative (PD) control with linear quadratic regulation (LQR). The optimized LQR reduced nominal final position deviation to at most 1.5 mm and was selected for hardware implementation. The physical robot achieved hands-free balance and recovered from manual pushes, ending a 29.90 s recorded interval within $0.34^\circ$ of trim. Simulation and physical observations are distinguished throughout.
+\end{abstract}
+\section{Introduction and prior work}
+An inverted pendulum requires feedback because gravity drives the body away from upright. Our objective was to stabilize pitch, reject disturbances, and limit wheel displacement and actuator effort. We used physics-based modeling and repository documentation [1] to develop and compare controllers. Early DC-motor experiments explored cascade and model predictive control before the transition to direct-drive steppers [4]. State-space inverted-pendulum control provides a theoretical basis for LQR [2].
+\section{Theory and methods}
+The nonlinear model couples body rotation and axle translation, including gravity, rolling forces, motor dynamics and wheel inertia. A simplified small-angle model with prescribed axle acceleration $a$ is
+\begin{equation} I\ddot\theta\approx mgl\theta-ml a,\end{equation}
+where $I$ is pitch inertia about the axle, $m$ is body mass, $l$ is its center-of-mass height and $\theta$ in this approximation is lean relative to equilibrium. Signs assume positive lean in the direction of acceleration. This approximation omits direct motor reaction torque; the full simulation includes it. At rest, the center of mass must align vertically with the axle; the calibrated trim was $+2^\circ$.
+
+The battery mounting height changes the dynamics: CAD-based body center-of-mass heights were 44.9, 49.2 and 53.3 mm at low, mid and high settings, with pitch inertias of 0.006992, 0.008161 and 0.009427 kg m$^2$, respectively [1]. The high setting increases inertia by 34.8\% relative to low. We used the middle setting.
+\section{Hardware and measurements}
+The final MINI P5 configuration uses an ESP32-S3 Nano, MPU-6050 IMU, two 17HS19-2004S1 NEMA 17 stepper motors, MP6500 STEP/DIR drivers and a 12 V, 3 Ah LiFePO$_4$ battery. Estimated assembled mass is 1.392 kg (including a 22 g installation allowance); wheel diameter is 90 mm. The controller runs at 200 Hz (5 ms), with 1/8 microstepping, a 1.5 A/phase current limit and a 2400 STEP/s command limit [1]. Pitch and rate are estimated from the IMU; wheel motion is inferred from STEP history. Vibration, gyro drift, missed steps and slip limit measurement accuracy. The printed frame supports adjustable battery height and removable electronics trays (Fig.~\ref{cad}). Stationary IMU captures, pose checks and unloaded wheel jogs established calibration and direction. Unloaded commands reached 3200 STEP/s, without independent speed measurement. The firmware uses hardware-timed steps and arms after a flat hold and manual lift near trim; faults disable the drive [1].
+\par\vspace{3pt}\noindent\begin{minipage}{\columnwidth}\centering\includegraphics[width=.40\columnwidth]{cad.pdf}\captionof{figure}{MINI P5 CAD assembly used in simulation, middle battery setting.}\label{cad}\end{minipage}\par\smallskip
+\section{Model fitting and stability}
+The full simulator uses coupled rolling dynamics. With $x$ the axle position, $M$ total mass, $r$ wheel radius, $J_w$ combined wheel/rotor inertia and $\tau$ combined motor torque,
+\begin{align}
+(M+J_w/r^2)\ddot x+mh\ddot\theta&=\tau/r+F_x+ms\dot\theta^2,\\
+mh\ddot x+I\ddot\theta&=mgs-\tau+M_p.
+\end{align}
+Here $s=c_x\cos\theta+c_z\sin\theta$ and $h=c_z\cos\theta-c_x\sin\theta$ are body CoM lever arms, $\theta$ is chassis pitch, $F_x$ combines rolling and push forces, and $M_p$ is the push moment. CAD mass properties and the measured trim determine the Mid model. Each winding follows $L\dot i=v-Ri-e$ ($R=1.6\,\Omega$, $L=3$ mH); current and rotor phase determine torque. The model includes slip, phase loss, voltage sag (11 V reference) and IMU noise/bias with an estimated 4 ms delay. The browser simulator uses this same planar plant [1].
+
+A vendor torque-speed curve (24 V, 2 A, half-step) was fitted and extrapolated to the installed conditions (11 V, 1.5 A), giving estimated per-motor limits of 0.30 and 0.32 N m at 60 and 120 rpm, respectively. These bound acceleration commands; loaded torque, traction and battery sag are not independently validated. Analytical and finite-difference Jacobians agree. Maximum discrete pole magnitudes are 0.97704 for PD (excluding neutral translation) and 0.99248 for LQR across the three mounts, supporting local unsaturated stability [1].
+\section{Control tuning and results}
+Both controllers command relative shaft acceleration $u$ (rad/s$^2$), limited by the torque-speed envelope, jerk limit and STEP rate. PD uses pitch error and estimated gyro rate:
+\begin{equation}u=K_p(\hat\theta-\theta_{\mathrm{trim}})+K_d\hat q.\end{equation}
+PD ($K_p=400$ s$^{-2}$, $K_d=40$ s$^{-1}$) stabilizes pitch but does not regulate position. LQR uses position, velocity, pitch, pitch rate, commanded shaft speed, motor phase lag and previous acceleration command. The linearized plant is discretized at 5 ms and augmented with the previous input. Its scaled augmented-state cost is
+\begin{equation}J=\sum_{k=0}^{\infty}\left(z_k^TQz_k+R(\Delta u_k/220)^2\right),\end{equation}
+with $Q=\mathrm{diag}(2,.4,3,1,.15,.025,.22)$ and $R=30$ [1]. Here $z_k$ is the normalized state error (scales: 0.08 m, 0.35 m/s, 0.12 rad, 1.6 rad/s, 12 rad/s, 0.024 rad, 220 rad/s$^2$). The Riccati solution yields $u_k=u_{k-1}-220Kz_k$ with physical output limits. Eight PD and eight LQR candidates were screened over 16 matched cases each. Selected PD passed 12/16 cases, earlier LQR 9/16 and optimized LQR 11/16. The selected LQR reduced worst small-release demand from about 360 to 320 STEP/s. Table~\ref{qual} summarizes additional qualification results. Both objectives require final pitch within $2^\circ$ of trim, rate RMS $\leq10^\circ$/s and instantaneous rate $<30^\circ$/s; LQR also requires position within 5 cm and mean speed within 3 cm/s.
+\par\noindent\begin{minipage}{\columnwidth}\centering\captionof{table}{Archived simulation qualification (objectives met).}\label{qual}\small\begin{tabular}{lrr}\toprule Test set&PD&LQR\\\midrule Gain screen (selected)&12/16&11/16\\Baseline matrix&28/54&14/54\\Hardware variation&9/18&5/18\\Timestep comparison&6/9&3/9\\Larger disturbances&6/12&1/12\\Small-angle starts&16/18&9/18\\\bottomrule\end{tabular}\end{minipage}\par\smallskip For nominal $\pm2^\circ$ releases, PD final displacement was 90 and 77 mm, versus at most 1.5 mm for LQR. This position benefit motivated LQR selection despite PD's higher pass rate. Both selected controllers recovered all four 0.8 N pushes but failed all four 2.5 N cases, which used lower voltage and traction. The archived sweep used the earlier $\pm2$ g sensor model.
+\section{Discussion and design factors}
+The physical robot achieved hands-free balance after calibration and motor direction correction. The original LSM6DSO and a failed right driver were replaced during commissioning. Later firmware increased the accelerometer range to $\pm4$ g and uses gyro-only updates when acceleration clips. One powered run remained armed for 118.6 s; armed time is not necessarily continuous balance time. The run ended after a reported USB-cord snag and accelerometer clipping. The preceding qualification metrics are simulated; the following telemetry provides separate hardware evidence, not a global stability proof.
+
+\subsection{Experimental disturbance rejection}
+Run 4afac758 [3] contains 213 armed telemetry samples from 29.379 to 59.278 s of run time. During this interval we applied small manual pushes in both directions. Figure~\ref{telemetry} shows the IMU-estimated pitch returning toward the $+2^\circ$ trim after excursions on both sides. The sample-weighted RMS error relative to trim was $2.96^\circ$, including disturbances; the largest sampled absolute error was $10.12^\circ$. The final pitch was $2.34^\circ$. The estimated axle position ranged from $-0.142$ to $+0.156$ m and ended at $-7.15$ mm. These estimates are based on commanded steps rather than independent position measurements. The median telemetry interval was 0.103 s, distinct from the 5 ms control interval. Push force and removal times were not recorded, so direct comparison with simulated force-specific recovery times is not justified.
+\par\vspace{4pt}\noindent\begin{minipage}{\columnwidth}\centering\includegraphics[width=.90\columnwidth]{telemetry.pdf}\captionof{figure}{IMU-estimated pitch during manual disturbance testing, run 4afac758 [3].}\label{telemetry}\end{minipage}\par\smallskip
+
+\textbf{Public health and safety.} Potential benefits include educational and assistive robotics, but this prototype is not a medical or transport device. Limit motor commands, protect battery wiring, guard pinch points, and test away from bystanders with a safe shutdown procedure.
+
+\textbf{Public welfare and global factors.} Low-cost, documented robotics can broaden engineering education. Component availability, electrical standards and supply chains vary across regions.
+
+\textbf{Cultural and social factors.} Clear, accessible instructions and adaptable interfaces can support learners with different backgrounds. Demonstrations should respect shared spaces and avoid exposing bystanders to moving hardware.
+
+\textbf{Environmental and economic factors.} Replaceable printed parts and reusable electronics reduce waste; batteries require proper disposal. Minimizing actuator effort may reduce energy use, although consumption was not measured. Modular construction and simulation before printing can reduce iteration costs.
+
+\textbf{Learning strategies.} We combined course concepts, physics-based modeling, CAD mass extraction, vendor torque-curve fitting, Python simulation, controller sweeps, repository documentation and iterative hardware testing. Comparing predictions with observed behavior helped identify motor direction and calibration issues. State-space control resources [2] provide further theoretical context. We used simulation to explore alternatives before committing to hardware settings.
+\section{Conclusions and future work}
+The project achieved its primary goal of physical self-balancing. LQR was selected for its position regulation and demonstrated nominal simulated performance, rather than superior robustness across all tests. Autonomous floor self-righting was unsuccessful: four physical attempts produced at most $1.1^\circ$ pitch rise, and none of 52 hardware-limited simulations reached upright capture. Future work should add wheel encoders, compare measured and simulated transients under calibrated forces, quantify robustness to battery voltage and traction, and evaluate cascade position-to-pitch control on the stepper platform. Further robustness analysis and hardware disturbance testing would strengthen the stability assessment.
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{repo} BalanceBot Project (2026). Repository, model, qualification results and firmware documentation. \href{https://github.com/humedm7/BalanceBot}{GitHub repository}.
+\bibitem{ctms} University of Michigan. \emph{Inverted Pendulum: State-Space Controller Design}. \href{https://ctms.engin.umich.edu/CTMS/index.php?example=InvertedPendulum&section=ControlStateSpace}{CTMS online resource}.
+\bibitem{telemetry} Nisaar, T., \& Hume, D. (2026). \href{https://github.com/humedm7/BalanceBot/blob/main/07%20-%20Report%20and%20Presentation/Data/4afac758d12332a7/site-live.csv}{BalanceBot run 4afac758}. Live telemetry, Dec. 5.
+\bibitem{history} BalanceBot project history (Nov. 18, 2026). \href{https://github.com/humedm7/BYU-Classes/commit/358b3de7a6eb3613dd9344cce70cd3e1652bdcae}{Original BalanceBot controller files and trial data}.
+\end{thebibliography}
+\end{document}
